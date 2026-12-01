@@ -63,6 +63,3 @@ export function resolveVariables(text: string, variables?: Record<string, string
   return result
 }
 
-// Re-export for backward compatibility
-export { collectKnownVariables } from './variableCollector'
-

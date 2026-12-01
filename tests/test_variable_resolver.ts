@@ -1,4 +1,5 @@
-import { collectKnownVariables, resolveVariables } from '../src/utils/variableResolver'
+import { collectKnownVariables } from '../src/utils/variableCollector'
+import { resolveVariables } from '../src/utils/variableResolver'
 import type { TestPlanNode } from '../src/models/jmeter'
 
 // Mock Test Plan mirroring JS-8826
