@@ -1,0 +1,902 @@
+{
+ "_doc": "Kịch bản dữ liệu test migrate Communication Settings (JS-8976 + JS-9077). Mỗi user: email = [email_group_id, subscribe_status] gọi API cũ theo thứ tự (2 = tắt, 1 = bật); preEnable = loại thông báo bật sẵn ở API mới trước migrate; push / unsub = row insert DB; expectOff = loại phải OFF sau migrate ('<id>/E' Email, '<id>/P' Push).",
+ "pushMapped": [
+  "FB013",
+  "FB016",
+  "FB036",
+  "FB301",
+  "FB302",
+  "FB303",
+  "FB306",
+  "FB014",
+  "FB017",
+  "FB021",
+  "FB004",
+  "FB005",
+  "FB006",
+  "FB007",
+  "FB008",
+  "FB009",
+  "FB010",
+  "FB011",
+  "FB018",
+  "FB019",
+  "FB020",
+  "EMAIL_PROFILE_COMPLETION_1",
+  "EMAIL_PROFILE_COMPLETION_2",
+  "EMAIL_PROFILE_COMPLETION_3",
+  "FB026"
+ ],
+ "unsubMapped": {
+  "Job_Recommend_BestMatch": 1,
+  "Email_Remind_Apply_Job": 2,
+  "EMAIL_JS_APPLICATION_STATUS_SUBMITTED": 3,
+  "EMAIL_JS_APPLICATION_STATUS_VIEWED": 3,
+  "EMAIL_JS_APPLICATION_STATUS_REVIEWED_FIT": 3,
+  "EMAIL_JS_APPLICATION_STATUS_REVIEWED_NOT_FIT": 3,
+  "email_recommendation_for_low_performed_jobs": 5,
+  "email_js_salary_change_alert": 6,
+  "20260309_500am_js_email_feature": 7,
+  "20260325_500am_js_email_feature": 7,
+  "20260415_500am_js_email_feature": 7
+ },
+ "users": [
+  {
+   "key": "u00",
+   "flow": "JS-8976 F01",
+   "note": "Email tắt group 2",
+   "email": [
+    [
+     2,
+     2
+    ]
+   ],
+   "expectOff": [
+    "1/E"
+   ]
+  },
+  {
+   "key": "u01",
+   "flow": "JS-8976 F01",
+   "note": "Email tắt group 3",
+   "email": [
+    [
+     3,
+     2
+    ]
+   ],
+   "expectOff": [
+    "2/E"
+   ]
+  },
+  {
+   "key": "u02",
+   "flow": "JS-8976 F01",
+   "note": "Email tắt group 1",
+   "email": [
+    [
+     1,
+     2
+    ]
+   ],
+   "expectOff": [
+    "3/E"
+   ]
+  },
+  {
+   "key": "u03",
+   "flow": "JS-8976 F03",
+   "note": "Email tắt group 1, 2, 3",
+   "email": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "expectOff": [
+    "1/E",
+    "2/E",
+    "3/E"
+   ]
+  },
+  {
+   "key": "u04",
+   "flow": "JS-8976 F02",
+   "note": "Email tắt rồi bật lại group 2",
+   "email": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "expectOff": []
+  },
+  {
+   "key": "u05",
+   "flow": "JS-8976 F04",
+   "note": "Push FB016 + FB301 gộp loại 1",
+   "push": [
+    {
+     "t": "FB016"
+    },
+    {
+     "t": "FB301"
+    }
+   ],
+   "expectOff": [
+    "1/P"
+   ]
+  },
+  {
+   "key": "u06",
+   "flow": "JS-8976 F04",
+   "note": "Push FB017",
+   "push": [
+    {
+     "t": "FB017"
+    }
+   ],
+   "expectOff": [
+    "2/P"
+   ]
+  },
+  {
+   "key": "u07",
+   "flow": "JS-8976 F04",
+   "note": "Push FB004 + FB011",
+   "push": [
+    {
+     "t": "FB004"
+    },
+    {
+     "t": "FB011"
+    }
+   ],
+   "expectOff": [
+    "3/P"
+   ]
+  },
+  {
+   "key": "u08",
+   "flow": "JS-8976 F04, F06",
+   "note": "Push FB018-020 + EMAIL_PROFILE_COMPLETION_1-3",
+   "push": [
+    {
+     "t": "FB018"
+    },
+    {
+     "t": "FB019"
+    },
+    {
+     "t": "FB020"
+    },
+    {
+     "t": "EMAIL_PROFILE_COMPLETION_1"
+    },
+    {
+     "t": "EMAIL_PROFILE_COMPLETION_2"
+    },
+    {
+     "t": "EMAIL_PROFILE_COMPLETION_3"
+    }
+   ],
+   "expectOff": [
+    "10/P"
+   ]
+  },
+  {
+   "key": "u09",
+   "flow": "JS-8976 F04",
+   "note": "Push FB026",
+   "push": [
+    {
+     "t": "FB026"
+    }
+   ],
+   "expectOff": [
+    "11/P"
+   ]
+  },
+  {
+   "key": "u10",
+   "flow": "JS-8976 F05, F13",
+   "note": "Push không đủ điều kiện: đang bật, channel 2, channel 1, đã xóa, FB034, user_type 2",
+   "push": [
+    {
+     "t": "FB013",
+     "en": 1
+    },
+    {
+     "t": "FB013",
+     "ch": 2
+    },
+    {
+     "t": "FB017",
+     "ch": 1
+    },
+    {
+     "t": "FB004",
+     "del": true
+    },
+    {
+     "t": "FB034"
+    },
+    {
+     "t": "FB026",
+     "ut": 2
+    }
+   ],
+   "expectOff": []
+  },
+  {
+   "key": "u11",
+   "flow": "JS-8976 F07, JS-9077 F07",
+   "note": "Email group 2 + Push FB013 + Unsub Job_Recommend_BestMatch",
+   "email": [
+    [
+     2,
+     2
+    ]
+   ],
+   "push": [
+    {
+     "t": "FB013"
+    }
+   ],
+   "unsub": [
+    {
+     "t": "Job_Recommend_BestMatch"
+    }
+   ],
+   "expectOff": [
+    "1/E",
+    "1/P"
+   ]
+  },
+  {
+   "key": "u12",
+   "flow": "JS-9077 F01",
+   "note": "Unsub Job_Recommend_BestMatch",
+   "unsub": [
+    {
+     "t": "Job_Recommend_BestMatch"
+    }
+   ],
+   "expectOff": [
+    "1/E"
+   ]
+  },
+  {
+   "key": "u13",
+   "flow": "JS-9077 F01, F02",
+   "note": "Unsub 4 mã EMAIL_JS_APPLICATION_STATUS_*",
+   "unsub": [
+    {
+     "t": "EMAIL_JS_APPLICATION_STATUS_SUBMITTED"
+    },
+    {
+     "t": "EMAIL_JS_APPLICATION_STATUS_VIEWED"
+    },
+    {
+     "t": "EMAIL_JS_APPLICATION_STATUS_REVIEWED_FIT"
+    },
+    {
+     "t": "EMAIL_JS_APPLICATION_STATUS_REVIEWED_NOT_FIT"
+    }
+   ],
+   "expectOff": [
+    "3/E"
+   ]
+  },
+  {
+   "key": "u14",
+   "flow": "JS-9077 F01, F03",
+   "note": "Unsub loại 5, 6, 7",
+   "unsub": [
+    {
+     "t": "email_recommendation_for_low_performed_jobs"
+    },
+    {
+     "t": "email_js_salary_change_alert"
+    },
+    {
+     "t": "20260325_500am_js_email_feature"
+    }
+   ],
+   "expectOff": [
+    "5/E",
+    "6/E",
+    "7/E"
+   ]
+  },
+  {
+   "key": "u15",
+   "flow": "JS-9077 F04, F09",
+   "note": "Unsub không đủ điều kiện: status 2, employer, Follow_Employer_V2, mã viết thường (chờ Q4)",
+   "unsub": [
+    {
+     "t": "Job_Recommend_BestMatch",
+     "st": 2
+    },
+    {
+     "t": "Email_Remind_Apply_Job",
+     "ot": "employer"
+    },
+    {
+     "t": "Follow_Employer_V2"
+    },
+    {
+     "t": "email_remind_apply_job"
+    }
+   ],
+   "expectOff": []
+  },
+  {
+   "key": "u16",
+   "flow": "-",
+   "note": "Đối chứng, không tắt gì",
+   "expectOff": []
+  },
+  {
+   "key": "u17",
+   "flow": "JS-8976 F11",
+   "note": "Email tắt group 1; bật sẵn loại 3 ở API mới -> bị ghi đè thành tắt",
+   "preEnable": [
+    3
+   ],
+   "email": [
+    [
+     1,
+     2
+    ]
+   ],
+   "expectOff": [
+    "3/E"
+   ]
+  },
+  {
+   "key": "u18",
+   "flow": "JS-8976 F04",
+   "note": "Push tắt toàn bộ 25 template có mapping + FB034, FB035",
+   "pushAllMapped": true,
+   "push": [
+    {
+     "t": "FB034"
+    },
+    {
+     "t": "FB035"
+    }
+   ],
+   "expectOff": [
+    "1/P",
+    "2/P",
+    "3/P",
+    "10/P",
+    "11/P"
+   ]
+  },
+  {
+   "key": "u19",
+   "flow": "JS-9077 F01",
+   "note": "Unsub Email_Remind_Apply_Job",
+   "unsub": [
+    {
+     "t": "Email_Remind_Apply_Job"
+    }
+   ],
+   "expectOff": [
+    "2/E"
+   ]
+  },
+  {
+   "key": "u20",
+   "flow": "JS-9077 F02",
+   "note": "Unsub 2 mã email_feature gộp loại 7",
+   "unsub": [
+    {
+     "t": "20260309_500am_js_email_feature"
+    },
+    {
+     "t": "20260415_500am_js_email_feature"
+    }
+   ],
+   "expectOff": [
+    "7/E"
+   ]
+  },
+  {
+   "key": "u21",
+   "flow": "JS-9077 F08",
+   "note": "Bật sẵn loại 6 ở API mới + Unsub email_js_salary_change_alert -> ghi đè",
+   "preEnable": [
+    6
+   ],
+   "unsub": [
+    {
+     "t": "email_js_salary_change_alert"
+    }
+   ],
+   "expectOff": [
+    "6/E"
+   ]
+  },
+  {
+   "key": "u22",
+   "flow": "JS-8976 F07 (thứ tự ngược)",
+   "note": "Email group 2 + Push FB013, chạy push TRƯỚC email",
+   "email": [
+    [
+     2,
+     2
+    ]
+   ],
+   "push": [
+    {
+     "t": "FB013"
+    }
+   ],
+   "expectOff": [
+    "1/E",
+    "1/P"
+   ]
+  },
+  {
+   "key": "u23",
+   "flow": "fail-stop",
+   "note": "Email group 1 (thêm row)",
+   "email": [
+    [
+     1,
+     2
+    ]
+   ],
+   "expectOff": [
+    "3/E"
+   ]
+  },
+  {
+   "key": "u24",
+   "flow": "fail-stop",
+   "note": "Email group 2 (thêm row)",
+   "email": [
+    [
+     2,
+     2
+    ]
+   ],
+   "expectOff": [
+    "1/E"
+   ]
+  },
+  {
+   "key": "u25",
+   "flow": "fail-stop",
+   "note": "Email group 3 (thêm row)",
+   "email": [
+    [
+     3,
+     2
+    ]
+   ],
+   "expectOff": [
+    "2/E"
+   ]
+  },
+  {
+   "key": "j00",
+   "flow": "JS-8780 F02 (web)",
+   "note": "Web 4 tần suất: 2 ngày, hằng ngày, hằng tuần, hằng tháng",
+   "expectOff": [],
+   "jobAlert": {
+    "web": [
+     {
+      "q": "QA Web Hai Ngay",
+      "prov": "122",
+      "freq": 1,
+      "allow": 1,
+      "ageMin": 50
+     },
+     {
+      "q": "QA Web Hang Ngay",
+      "prov": "122",
+      "freq": 2,
+      "allow": 0,
+      "ageMin": 40
+     },
+     {
+      "q": "QA Web Hang Tuan",
+      "prov": "122",
+      "freq": 3,
+      "allow": 1,
+      "ageMin": 30
+     },
+     {
+      "q": "QA Web Hang Thang",
+      "prov": "122",
+      "freq": 4,
+      "allow": 1,
+      "ageMin": 20
+     }
+    ],
+    "expectActive": [
+     {
+      "q": "QA Web Hai Ngay",
+      "prov": "122",
+      "freq": 2,
+      "email": 1,
+      "app": 0,
+      "src": "web"
+     },
+     {
+      "q": "QA Web Hang Ngay",
+      "prov": "122",
+      "freq": 2,
+      "email": 0,
+      "app": 0,
+      "src": "web"
+     },
+     {
+      "q": "QA Web Hang Tuan",
+      "prov": "122",
+      "freq": 7,
+      "email": 1,
+      "app": 0,
+      "src": "web"
+     },
+     {
+      "q": "QA Web Hang Thang",
+      "prov": "122",
+      "freq": 7,
+      "email": 1,
+      "app": 0,
+      "src": "web"
+     }
+    ]
+   }
+  },
+  {
+   "key": "j01",
+   "flow": "JS-8780 F02 (app)",
+   "note": "App 2 alert, push Job Alert đang bật",
+   "expectOff": [],
+   "jobAlert": {
+    "app": [
+     {
+      "q": "QA App Tai Xe",
+      "prov": "122",
+      "ageMin": 30
+     },
+     {
+      "q": "QA App Ke Toan",
+      "prov": "1",
+      "ageMin": 20
+     }
+    ],
+    "expectActive": [
+     {
+      "q": "QA App Tai Xe",
+      "prov": "122",
+      "freq": 2,
+      "email": 0,
+      "app": 1,
+      "src": "app"
+     },
+     {
+      "q": "QA App Ke Toan",
+      "prov": "1",
+      "freq": 2,
+      "email": 0,
+      "app": 1,
+      "src": "app"
+     }
+    ]
+   }
+  },
+  {
+   "key": "j02",
+   "flow": "JS-8780 F04 (tắt hết kênh), Plan A check-bulk",
+   "note": "App tắt push Job Alert (FB034, FB035) + web tắt email",
+   "expectOff": [],
+   "jobAlert": {
+    "pushOff": [
+     "FB034",
+     "FB035"
+    ],
+    "app": [
+     {
+      "q": "QA App Tat Push",
+      "prov": "122",
+      "ageMin": 30
+     }
+    ],
+    "web": [
+     {
+      "q": "QA Web Tat Email",
+      "prov": "122",
+      "freq": 1,
+      "allow": 0,
+      "ageMin": 20
+     }
+    ],
+    "expectActive": [
+     {
+      "q": "QA App Tat Push",
+      "prov": "122",
+      "freq": 2,
+      "email": 0,
+      "app": 0,
+      "src": "app"
+     },
+     {
+      "q": "QA Web Tat Email",
+      "prov": "122",
+      "freq": 2,
+      "email": 0,
+      "app": 0,
+      "src": "web"
+     }
+    ]
+   }
+  },
+  {
+   "key": "j03",
+   "flow": "JS-8780 F01 (trùng web-app, app mới hơn thắng)",
+   "note": "Web 'QA Ke Toan Trung' cũ + app '  qa ke toan trung ' mới hơn, cùng tỉnh",
+   "expectOff": [],
+   "jobAlert": {
+    "web": [
+     {
+      "q": "QA Ke Toan Trung",
+      "prov": "122",
+      "freq": 3,
+      "allow": 1,
+      "ageMin": 60
+     }
+    ],
+    "app": [
+     {
+      "q": "  qa ke toan trung ",
+      "prov": "122",
+      "ageMin": 10
+     }
+    ],
+    "expectActive": [
+     {
+      "q": "qa ke toan trung",
+      "prov": "122",
+      "freq": 2,
+      "email": 0,
+      "app": 1,
+      "src": "app"
+     }
+    ]
+   }
+  },
+  {
+   "key": "j04",
+   "flow": "JS-8780 F01 (trùng app-web, web mới hơn thắng)",
+   "note": "App 'QA Lai Xe Trung' cũ + web 'qa lai xe trung' mới hơn, cùng tỉnh",
+   "expectOff": [],
+   "jobAlert": {
+    "app": [
+     {
+      "q": "QA Lai Xe Trung",
+      "prov": "122",
+      "ageMin": 60
+     }
+    ],
+    "web": [
+     {
+      "q": "qa lai xe trung",
+      "prov": "122",
+      "freq": 3,
+      "allow": 1,
+      "ageMin": 10
+     }
+    ],
+    "expectActive": [
+     {
+      "q": "qa lai xe trung",
+      "prov": "122",
+      "freq": 7,
+      "email": 1,
+      "app": 0,
+      "src": "web"
+     }
+    ]
+   }
+  },
+  {
+   "key": "j05",
+   "flow": "JS-8780 F03 (trùng trong cùng nguồn)",
+   "note": "2 row web giống hệt 'QA Tho Han'",
+   "expectOff": [],
+   "jobAlert": {
+    "web": [
+     {
+      "q": "QA Tho Han",
+      "prov": "122",
+      "freq": 1,
+      "allow": 1,
+      "ageMin": 60
+     },
+     {
+      "q": "QA Tho Han",
+      "prov": "122",
+      "freq": 1,
+      "allow": 1,
+      "ageMin": 10
+     }
+    ],
+    "expectActive": [
+     {
+      "q": "QA Tho Han",
+      "prov": "122",
+      "freq": 2,
+      "email": 1,
+      "app": 0,
+      "src": "web"
+     }
+    ]
+   }
+  },
+  {
+   "key": "j06",
+   "flow": "JS-8780 F03 (giao thoa không gộp) - chờ xác nhận khóa chống trùng",
+   "note": "'QA Sales' HCM, HN, HCM + lương: khác bộ lọc, không được gộp (Plan v5 chỉ so q + tỉnh)",
+   "expectOff": [],
+   "jobAlert": {
+    "web": [
+     {
+      "q": "QA Sales",
+      "prov": "122",
+      "freq": 1,
+      "allow": 1,
+      "ageMin": 30
+     },
+     {
+      "q": "QA Sales",
+      "prov": "1",
+      "freq": 1,
+      "allow": 1,
+      "ageMin": 20
+     },
+     {
+      "q": "QA Sales",
+      "prov": "122",
+      "extra": "salary_range=2",
+      "freq": 1,
+      "allow": 1,
+      "ageMin": 10
+     }
+    ],
+    "expectActive": [
+     {
+      "q": "QA Sales",
+      "prov": "122",
+      "freq": 2,
+      "email": 1,
+      "app": 0,
+      "src": "web"
+     },
+     {
+      "q": "QA Sales",
+      "prov": "1",
+      "freq": 2,
+      "email": 1,
+      "app": 0,
+      "src": "web"
+     },
+     {
+      "q": "QA Sales",
+      "prov": "122",
+      "salary": "2",
+      "freq": 2,
+      "email": 1,
+      "app": 0,
+      "src": "web"
+     }
+    ]
+   }
+  },
+  {
+   "key": "j07",
+   "flow": "JS-8780 F04, Plan A (skipped_invalid / không được chọn)",
+   "note": "Web query rỗng, app keyword rỗng, app INACTIVE, app created_source web",
+   "expectOff": [],
+   "jobAlert": {
+    "web": [
+     {
+      "q": "",
+      "freq": 1,
+      "allow": 1,
+      "ageMin": 40,
+      "invalid": true
+     }
+    ],
+    "app": [
+     {
+      "q": "",
+      "ageMin": 30,
+      "invalid": true
+     },
+     {
+      "q": "QA App Inactive",
+      "prov": "122",
+      "status": "INACTIVE",
+      "ageMin": 20
+     },
+     {
+      "q": "QA App Nguon Web",
+      "prov": "122",
+      "src": "web",
+      "ageMin": 10
+     }
+    ],
+    "expectActive": []
+   }
+  },
+  {
+   "key": "j08",
+   "flow": "JS-8780 F04 (11 alert -> giữ 10 mới nhất)",
+   "note": "11 alert web 'QA Limit 01..11'",
+   "expectOff": [],
+   "jobAlert": {
+    "webSeries": {
+     "prefix": "QA Limit ",
+     "count": 11,
+     "prov": "122"
+    },
+    "expectActiveCount": 10,
+    "expectDeletedQ": [
+     "QA Limit 01"
+    ]
+   }
+  },
+  {
+   "key": "j09",
+   "flow": "JS-8780 F04 (đúng 10 alert)",
+   "note": "10 alert web 'QA Muoi 01..10'",
+   "expectOff": [],
+   "jobAlert": {
+    "webSeries": {
+     "prefix": "QA Muoi ",
+     "count": 10,
+     "prov": "122"
+    },
+    "expectActiveCount": 10,
+    "expectDeletedQ": []
+   }
+  }
+ ],
+ "orphanUnsub": [
+  {
+   "objectId": 4294967000,
+   "t": "Job_Recommend_BestMatch",
+   "note": "object_id không tồn tại (JS-9077 F06)"
+  },
+  {
+   "objectId": 0,
+   "t": "Job_Recommend_BestMatch",
+   "note": "object_id = 0 (JS-9077 F06)"
+  },
+  {
+   "objectId": 4294967296,
+   "t": "Job_Recommend_BestMatch",
+   "note": "object_id vượt INT UNSIGNED (JS-9077 F06)"
+  }
+ ],
+ "_docJobAlert": "jobAlert = dữ liệu Job Alert cũ cho migrate service-seeker (JS-8780, Plan migrate phần A). web = row job_saved_search: q, prov (province_ids), freq (1 = 2 ngày, 2 = hằng ngày, 3 = hằng tuần, 4 = hằng tháng), allow (allow_alert), extra (query thêm), ageMin (tạo cách đây N phút). app = row job_alert_search_logs + filters: q, prov, status, src (created_source). pushOff = template push Job Alert tắt trên app (FB034/FB035). webSeries = sinh N row web. expectActive = alert status 1 sau migrate (q so sánh lower + trim, prov, salary, freq 2/7, email, app, src). expectActiveCount / expectDeletedQ = số alert active và q bị soft-delete (status 99) khi vượt 10. invalid = row rỗng (skipped_invalid), không kiểm cờ is_migrated."
+}

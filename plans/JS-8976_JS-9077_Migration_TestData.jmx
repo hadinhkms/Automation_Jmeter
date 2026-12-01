@@ -1,0 +1,862 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="JS-8976 / JS-9077 / JS-8780 - Tạo dữ liệu test migrate Communication Settings + Job Alert (QC)" enabled="true">
+      <stringProp name="TestPlan.comments">mode=seed (mặc định): tạo user seeker QC + dữ liệu cũ (email qua API cũ service-mix, push + unsubscribe insert DB, bật sẵn qua API mới communication-settings) theo js8976_testdata/scenarios.json, ghi mốc id và runs/js8976_testdata/&lt;run&gt;/test_data.md (lệnh Rancher + SQL + kỳ vọng). mode=verify: đối chiếu sau khi chạy 3 script migrate (-Jrun=&lt;run&gt;, mặc định run mới nhất). DB: -JdbEnvFile / qc-db.local / D:/_checklist_tc_jira_N_ReleaseNote/.env; driver mariadb tự tìm (-JdbDriverJar).</stringProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="mode" elementType="Argument"><stringProp name="Argument.name">mode</stringProp><stringProp name="Argument.value">${__P(mode,seed)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="apiHost" elementType="Argument"><stringProp name="Argument.name">apiHost</stringProp><stringProp name="Argument.value">${__P(apiHost,api.vl24hv2.qc.sieuviet-team.com)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="authBase" elementType="Argument"><stringProp name="Argument.name">authBase</stringProp><stringProp name="Argument.value">${__P(authBase,/seeker/fe)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="mixBase" elementType="Argument"><stringProp name="Argument.name">mixBase</stringProp><stringProp name="Argument.value">${__P(mixBase,/mix/fe/api/v1)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="csBase" elementType="Argument"><stringProp name="Argument.name">csBase</stringProp><stringProp name="Argument.value">${__P(csBase,/communication-settings)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="branch" elementType="Argument"><stringProp name="Argument.name">branch</stringProp><stringProp name="Argument.value">${__P(branch,vl24h.north)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="tdDir" elementType="Argument"><stringProp name="Argument.name">tdDir</stringProp><stringProp name="Argument.value">${__P(tdDir,${__groovy(new File(org.apache.jmeter.services.FileServer.getFileServer().getBaseDir()\, 'js8976_testdata').absolutePath)})}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="guestToken" elementType="Argument"><stringProp name="Argument.name">guestToken</stringProp><stringProp name="Argument.value">${__P(guestToken,)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+        </collectionProp>
+      </elementProp>
+      <stringProp name="TestPlan.user_define_classpath"></stringProp>
+    </TestPlan>
+    <hashTree>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults" enabled="true">
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true"><collectionProp name="Arguments.arguments"/></elementProp>
+        <stringProp name="HTTPSampler.domain">${apiHost}</stringProp>
+        <stringProp name="HTTPSampler.protocol">https</stringProp>
+        <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+        <stringProp name="HTTPSampler.connect_timeout">15000</stringProp>
+        <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Headers (Authorization = ${authVal})" enabled="true">
+        <collectionProp name="HeaderManager.headers">
+          <elementProp name="" elementType="Header"><stringProp name="Header.name">Authorization</stringProp><stringProp name="Header.value">${authVal}</stringProp></elementProp>
+          <elementProp name="" elementType="Header"><stringProp name="Header.name">x-branch</stringProp><stringProp name="Header.value">${branch}</stringProp></elementProp>
+          <elementProp name="" elementType="Header"><stringProp name="Header.name">Content-Type</stringProp><stringProp name="Header.value">application/json</stringProp></elementProp>
+          <elementProp name="" elementType="Header"><stringProp name="Header.name">Accept</stringProp><stringProp name="Header.value">application/json</stringProp></elementProp>
+          <elementProp name="" elementType="Header"><stringProp name="Header.name">x-lang</stringProp><stringProp name="Header.value">vi</stringProp></elementProp>
+        </collectionProp>
+      </HeaderManager>
+      <hashTree/>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="SEED - tạo user + dữ liệu cũ (mode=seed)" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">stopthread</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration"></stringProp>
+        <stringProp name="ThreadGroup.delay"></stringProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Chỉ chạy khi mode=seed" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(vars.get(&quot;mode&quot;) == &quot;seed&quot;)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+          <boolProp name="IfController.useExpression">true</boolProp>
+        </IfController>
+        <hashTree>
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="[S1] Khởi tạo: đọc scenarios.json, guest token, ghi mốc id trên DB QC" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] Bước 1: đọc scenarios.json, guest token, ghi mốc id (start_id) trên DB QC, chuẩn bị danh sách thao tác.
+import groovy.json.JsonSlurper
+import org.apache.jmeter.services.FileServer
+// Helper DB (MariaDB QC): tự tìm mariadb-java-client*.jar, thông tin đăng nhập từ -JdbHost/-JdbUser/-JdbPass,
+// -JdbEnvFile, &lt;repo&gt;/qc-db.local hoặc D:/_checklist_tc_jira_N_ReleaseNote/.env (biến QC_DB_*). Không ghi mật khẩu vào repo.
+def DB = ({
+def findJar = { p -&gt;
+  def cands = []
+  [p.getProperty('dbDriverJar'), System.getenv('MARIADB_JDBC_JAR')].findAll { it }.each { cands &lt;&lt; new File(it) }
+  def home = System.getProperty('user.home')
+  def jmHome = System.getProperty('jmeter.home') ?: ''
+  [new File(jmHome, 'lib'), new File(jmHome, 'lib/ext')].each { d -&gt; d.listFiles()?.findAll { it.name ==~ /mariadb-java-client.*\.jar/ }?.each { cands &lt;&lt; it } }
+  new File(home, '.m2/repository/org/mariadb/jdbc/mariadb-java-client').listFiles()?.sort { it.name }?.reverse()?.each { v -&gt;
+    v.listFiles()?.findAll { it.name.endsWith('.jar') &amp;&amp; !it.name.contains('sources') }?.each { cands &lt;&lt; it } }
+  new File(home, 'AppData/Roaming/DBeaverData/drivers/maven/maven-central/org.mariadb.jdbc').listFiles()
+    ?.findAll { it.name ==~ /mariadb-java-client-[\d.]+\.jar/ }?.sort { it.name }?.reverse()?.each { cands &lt;&lt; it }
+  cands.find { it?.isFile() }
+}
+
+def loadCreds = { p -&gt;
+  def c = [host: p.getProperty('dbHost'), port: p.getProperty('dbPort'), user: p.getProperty('dbUser'), pass: p.getProperty('dbPass')]
+  if (c.host &amp;&amp; c.user &amp;&amp; c.pass) return c
+  def base = org.apache.jmeter.services.FileServer.getFileServer().getBaseDir() ?: '.'
+  def files = [p.getProperty('dbEnvFile'), new File(base, '../qc-db.local').path, 'qc-db.local', 'D:/_checklist_tc_jira_N_ReleaseNote/.env']
+  def f = files.findAll { it }.collect { new File(it) }.find { it.isFile() }
+  if (!f) return null
+  def env = [:]
+  f.eachLine('UTF-8') { line -&gt; def m = line =~ /^\s*(QC_DB_\w+)\s*=\s*(.*?)\s*$/; if (m) env[m[0][1]] = m[0][2].replaceAll(/^[&quot;']|[&quot;']$/, '') }
+  [host: env.QC_DB_HOST, port: env.QC_DB_PORT ?: '3306', user: env.QC_DB_USER, pass: env.QC_DB_PASSWORD, from: f.path]
+}
+
+def connect = { p, lg -&gt;
+  def jar = findJar(p)
+  if (!jar) throw new IllegalStateException('Không tìm thấy mariadb-java-client*.jar (truyền -JdbDriverJar=&lt;đường dẫn jar&gt;)')
+  def c = loadCreds(p)
+  if (!c?.host || !c?.user || !c?.pass) throw new IllegalStateException('Thiếu thông tin DB QC (-JdbHost/-JdbUser/-JdbPass hoặc file .env có QC_DB_*)')
+  def cl = new URLClassLoader([jar.toURI().toURL()] as URL[], this.class.classLoader)
+  def drv = cl.loadClass('org.mariadb.jdbc.Driver').getDeclaredConstructor().newInstance()
+  def info = new Properties(); info.setProperty('user', c.user); info.setProperty('password', c.pass)
+  java.sql.Connection conn = drv.connect(&quot;jdbc:mariadb://&quot; + String.valueOf(c.host) + &quot;:&quot; + String.valueOf(c.port ?: 3306) + &quot;/?connectTimeout=15000&amp;socketTimeout=60000&quot;, info)
+  if (conn == null) throw new IllegalStateException('Driver không nhận URL jdbc:mariadb')
+  lg.info(&quot;JS-8976 testdata: kết nối DB &quot; + String.valueOf(c.host) + &quot; bằng &quot; + String.valueOf(jar.name) + &quot;&quot; + String.valueOf(c.from ? &quot; (thông tin từ &quot; + String.valueOf(c.from) + &quot;)&quot; : ''))
+  conn
+}
+
+def rows = { java.sql.Connection conn, String sql, List params = [] -&gt;
+  def st = conn.prepareStatement(sql)
+  params.eachWithIndex { v, i -&gt; st.setObject(i + 1, v) }
+  def rs = st.executeQuery(); def md = rs.metaData; def out = []
+  while (rs.next()) { def r = [:]; (1..md.columnCount).each { r[md.getColumnLabel(it)] = rs.getObject(it) }; out &lt;&lt; r }
+  rs.close(); st.close(); out
+}
+
+def insert = { java.sql.Connection conn, String sql, List params -&gt;
+  def st = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)
+  params.eachWithIndex { v, i -&gt; st.setObject(i + 1, v) }
+  st.executeUpdate(); def k = st.generatedKeys; Long id = k.next() ? k.getLong(1) : null
+  k.close(); st.close(); id
+}
+
+def maxIds = { java.sql.Connection conn -&gt;
+  def q = { String t -&gt; rows(conn, &quot;SELECT COALESCE(MAX(id),0) AS m FROM &quot; + String.valueOf(t) + &quot;&quot;)[0].m as long }
+  [email: q('mix.email_setting'), push: q('notification.notification_settings'), unsub: q('mail.email_unsubscribe'),
+   target: q('communication_settings.user_notification_settings'), jaWeb: q('seeker.job_saved_search'),
+   jaApp: q('seeker.job_alert_search_logs'), jaTarget: q('seeker.seeker_job_alert')]
+}
+
+[connect: connect, rows: rows, insert: insert, maxIds: maxIds]
+})()
+
+def base = FileServer.getFileServer().getBaseDir() ?: '.'
+def tdDir = new File(base, 'js8976_testdata')
+if (!tdDir.isDirectory()) tdDir = new File(base, 'plans/js8976_testdata')
+props.put('td_dir', tdDir.absolutePath)
+props.put('td_DB', DB)
+
+// Guest token cho API register (giống JS-8826): -JguestToken / env QC_GUEST_TOKEN / file qc-guest-token.local
+def gt = vars.get('guestToken') ?: System.getenv('QC_GUEST_TOKEN')
+if (!gt) {
+  def f = [new File(base, '../qc-guest-token.local'), new File(base, 'qc-guest-token.local'), new File('qc-guest-token.local')].find { it.isFile() }
+  gt = f?.getText('UTF-8')?.trim()
+}
+if (!gt) { SampleResult.setSuccessful(false); SampleResult.setResponseMessage('Thiếu guest token (-JguestToken / QC_GUEST_TOKEN / qc-guest-token.local)'); SampleResult.setStopTest(true); return }
+props.put('td_guestToken', gt)
+
+def cfg = new JsonSlurper().parse(new File(tdDir, 'scenarios.json'), 'UTF-8')
+def users = cfg.users.collect { u -&gt;
+  def m = new LinkedHashMap(u)
+  m.email = (u.email ?: []).collect { it as List }
+  m.push = (u.pushAllMapped ? cfg.pushMapped.collect { [t: it] } : []) + (u.push ?: [])
+  m.unsub = u.unsub ?: []
+  m.preEnable = u.preEnable ?: []
+  if (u.jobAlert) {
+    def ja = new LinkedHashMap(u.jobAlert)
+    def web = (ja.web ?: []).collect { new LinkedHashMap(it) }
+    if (ja.webSeries) {
+      def n = ja.webSeries.count as int
+      (1..n).each { k -&gt; web &lt;&lt; [q: ja.webSeries.prefix + String.format('%02d', k), prov: ja.webSeries.prov, freq: 1, allow: 1, ageMin: (n - k + 1) * 5] }
+    }
+    ja.web = web; ja.app = (ja.app ?: []).collect { new LinkedHashMap(it) }; ja.pushOff = ja.pushOff ?: []
+    m.jobAlert = ja
+  }
+  m
+}
+def conn = DB.connect(props, log)
+def baseline, startedAt
+try {
+  baseline = DB.maxIds(conn)
+  def pj = DB.rows(conn, &quot;SELECT (SELECT COUNT(*) FROM seeker.job_saved_search WHERE is_migrated = 0) AS web, (SELECT COUNT(*) FROM seeker.job_alert_search_logs WHERE is_migrated = 0 AND status = 'ACTIVE' AND created_source = 'app') AS app&quot;)[0]
+  props.put('td_jaPendingBefore', [web: pj.web as long, app: pj.app as long])
+  startedAt = String.valueOf(DB.rows(conn, 'SELECT DATE_FORMAT(NOW(), &quot;%Y-%m-%d %H:%i:%s&quot;) AS t')[0].t)
+} finally { conn.close() }
+
+def runId = new Date().format('yyyyMMdd_HHmmss')
+def repo = new File(base).name == 'plans' ? new File(base).parentFile : new File(base)
+def runDir = new File(repo, &quot;runs/js8976_testdata/&quot; + String.valueOf(runId) + &quot;&quot;); runDir.mkdirs()
+
+def emailOps = [], preOps = []
+users.eachWithIndex { u, i -&gt;
+  u.email.each { op -&gt; emailOps &lt;&lt; [idx: i, group: op[0], status: op[1]] }
+  u.preEnable.each { n -&gt; preOps &lt;&lt; [idx: i, nid: n] }
+}
+props.put('td_cfg', cfg); props.put('td_scen', users); props.put('td_users', Collections.synchronizedList([]))
+props.put('td_emailOps', emailOps); props.put('td_preOps', preOps)
+props.put('td_baseline', baseline); props.put('td_startedAt', startedAt)
+props.put('td_runId', runId); props.put('td_runDir', runDir.absolutePath)
+vars.put('ui', '0'); vars.put('ei', '0'); vars.put('pi', '0')
+
+def msg = &quot;run=&quot; + String.valueOf(runId) + &quot; | &quot; + String.valueOf(users.size()) + &quot; user, &quot; + String.valueOf(emailOps.size()) + &quot; thao tác email, &quot; + String.valueOf(preOps.size()) + &quot; bật sẵn | mốc id email=&quot; + String.valueOf(baseline.email) + &quot; push=&quot; + String.valueOf(baseline.push) + &quot; unsub=&quot; + String.valueOf(baseline.unsub) + &quot; target=&quot; + String.valueOf(baseline.target) + &quot; | Job Alert: web=&quot; + String.valueOf(baseline.jaWeb) + &quot; app=&quot; + String.valueOf(baseline.jaApp) + &quot; (đang chờ của người khác: web &quot; + String.valueOf(props.get('td_jaPendingBefore').web) + &quot;, app &quot; + String.valueOf(props.get('td_jaPendingBefore').app) + &quot;) | DB NOW=&quot; + String.valueOf(startedAt) + &quot;&quot;
+log.info('JS-8976 testdata: ' + msg)
+SampleResult.setResponseData(msg, 'UTF-8')
+</stringProp>
+          </JSR223Sampler>
+          <hashTree/>
+          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="[S2] Tạo tài khoản seeker cho từng user trong scenarios.json" enabled="true">
+            <boolProp name="LoopController.continue_forever">true</boolProp>
+            <stringProp name="LoopController.loops">${__groovy(props.get(&apos;td_scen&apos;)?.size() ?: 0)}</stringProp>
+          </LoopController>
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="[S2] POST /seeker/fe/register (guest token)" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp><stringProp name="Argument.value">{&quot;name&quot;:&quot;${regName}&quot;,&quot;password&quot;:&quot;${regPassword}&quot;,&quot;mobile&quot;:&quot;${regMobile}&quot;,&quot;is_check_policy&quot;:true,&quot;email&quot;:&quot;${regEmail}&quot;}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${authBase}/register</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Sinh email / mobile / password, dùng guest token" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] PreProcessor của &quot;POST /register&quot;: sinh email / mobile / password cho user thứ ui, dùng guest token.
+def i = (vars.get('ui') ?: '0') as int
+def u = props.get('td_scen')[i]
+def rnd = new Random()
+def sfx = System.currentTimeMillis().toString() + (100 + rnd.nextInt(900))
+def chars = (('a'..'z') + ('A'..'Z') + ('0'..'9')).join()
+vars.put('regKey', u.key)
+vars.put('regEmail', 'test_auto_js8976_' + sfx + '@example.com')
+vars.put('regPassword', 'Qa@' + rnd.nextInt(10) + (1..12).collect { chars[rnd.nextInt(chars.length())] }.join())
+vars.put('regMobile', '09' + (1..8).collect { rnd.nextInt(10) }.join())
+vars.put('regName', 'QA JS8976 ' + u.key)
+vars.put('authVal', 'Bearer ' + props.get('td_guestToken'))
+</stringProp>
+              </JSR223PreProcessor>
+              <hashTree/>
+              <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Lấy token + seeker_id" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] PostProcessor của &quot;POST /register&quot;: lấy token + seeker_id, lưu vào props td_users, tăng ui.
+import groovy.json.JsonSlurper
+
+def i = (vars.get('ui') ?: '0') as int
+def j = null
+try { j = new JsonSlurper().parseText(prev.getResponseDataAsString()) } catch (ex) { }
+def find
+find = { o -&gt; if (o instanceof String &amp;&amp; o.startsWith('eyJ') &amp;&amp; o.count('.') == 2) return o
+  def vs = o instanceof Map ? o.values() : (o instanceof List ? o : [])
+  for (v in vs) { def t = find(v); if (t) return t }; null }
+def tok = find(j?.data)
+if (!tok) {
+  log.error(&quot;JS-8976 testdata: đăng ký user &quot; + String.valueOf(vars.get('regKey')) + &quot; không trả token -&gt; dừng. body=&quot; + prev.getResponseDataAsString().take(300))
+  prev.setSuccessful(false); prev.setStopThread(true); return
+}
+def p = tok.tokenize('.')[1]; p += '=' * ((4 - p.length() % 4) % 4)
+def user = new JsonSlurper().parseText(new String(Base64.getUrlDecoder().decode(p), 'UTF-8')).user
+props.get('td_users') &lt;&lt; [idx: i, key: vars.get('regKey'), id: (user.id as String) as long, token: tok, email: vars.get('regEmail'),
+                         mobile: vars.get('regMobile'), password: vars.get('regPassword'), emailRows: [:]]
+vars.put('userToken', tok)
+vars.put('ui', String.valueOf(i + 1))
+log.info(&quot;JS-8976 testdata: &quot; + String.valueOf(vars.get('regKey')) + &quot; = seeker &quot; + String.valueOf(user.id) + &quot; / &quot; + String.valueOf(vars.get('regMobile')) + &quot;&quot;)
+</stringProp>
+              </JSR223PostProcessor>
+              <hashTree/>
+              <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="HTTP 2xx + code 200" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// Assertion chung: HTTP 2xx và JSON code = 200 (BE trả code trong body).
+import groovy.json.JsonSlurper
+
+def http = prev.getResponseCode() ?: ''
+def body = prev.getResponseDataAsString() ?: ''
+def j = null
+try { j = new JsonSlurper().parseText(body) } catch (ex) { }
+def code = j instanceof Map ? String.valueOf(j.code) : 'không phải JSON'
+if (!http.startsWith('2') || code != '200') {
+  AssertionResult.setFailure(true)
+  AssertionResult.setFailureMessage(&quot;HTTP &quot; + String.valueOf(http) + &quot;, code=&quot; + String.valueOf(code) + &quot;, body=&quot; + body.take(300))
+}
+</stringProp>
+              </JSR223Assertion>
+              <hashTree/>
+            </hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="[S2] POST /seeker/fe/me/personal-data-consent/accept" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp><stringProp name="Argument.value">{&quot;platform&quot;:&quot;web&quot;,&quot;source&quot;:&quot;login&quot;,&quot;login_method&quot;:&quot;email&quot;}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${authBase}/me/personal-data-consent/accept</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Token user vừa tạo" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters">consent</stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] PreProcessor chung. Parameters:
+//   consent -&gt; dùng token user vừa đăng ký (accept personal-data consent)
+//   email   -&gt; lấy thao tác email thứ ei (API cũ service-mix), đặt opGroup / opStatus
+//   pre     -&gt; lấy thao tác bật sẵn thứ pi (API mới communication-settings), đặt opNid
+def mode = (Parameters ?: '').trim()
+def users = props.get('td_users')
+def byIdx = { int idx -&gt; users.find { it.idx == idx } }
+if (mode == 'consent') {
+  vars.put('authVal', 'Bearer ' + vars.get('userToken'))
+} else if (mode == 'email') {
+  def n = (vars.get('ei') ?: '0') as int
+  def op = props.get('td_emailOps')[n]
+  def u = byIdx(op.idx)
+  vars.put('authVal', 'Bearer ' + u.token)
+  vars.put('opGroup', String.valueOf(op.group)); vars.put('opStatus', String.valueOf(op.status))
+  vars.put('opKey', u.key); vars.put('opIdx', String.valueOf(op.idx))
+  vars.put('ei', String.valueOf(n + 1))
+} else if (mode == 'pre') {
+  def n = (vars.get('pi') ?: '0') as int
+  def op = props.get('td_preOps')[n]
+  def u = byIdx(op.idx)
+  vars.put('authVal', 'Bearer ' + u.token)
+  vars.put('opNid', String.valueOf(op.nid)); vars.put('opKey', u.key)
+  vars.put('pi', String.valueOf(n + 1))
+}
+</stringProp>
+              </JSR223PreProcessor>
+              <hashTree/>
+              <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="HTTP 2xx + code 200" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// Assertion chung: HTTP 2xx và JSON code = 200 (BE trả code trong body).
+import groovy.json.JsonSlurper
+
+def http = prev.getResponseCode() ?: ''
+def body = prev.getResponseDataAsString() ?: ''
+def j = null
+try { j = new JsonSlurper().parseText(body) } catch (ex) { }
+def code = j instanceof Map ? String.valueOf(j.code) : 'không phải JSON'
+if (!http.startsWith('2') || code != '200') {
+  AssertionResult.setFailure(true)
+  AssertionResult.setFailureMessage(&quot;HTTP &quot; + String.valueOf(http) + &quot;, code=&quot; + String.valueOf(code) + &quot;, body=&quot; + body.take(300))
+}
+</stringProp>
+              </JSR223Assertion>
+              <hashTree/>
+            </hashTree>
+          </hashTree>
+          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="[S3] Bật/tắt email nhóm 1-3 qua API cũ service-mix (trang /cai-dat-thong-bao.html QC main)" enabled="true">
+            <boolProp name="LoopController.continue_forever">true</boolProp>
+            <stringProp name="LoopController.loops">${__groovy(props.get(&apos;td_emailOps&apos;)?.size() ?: 0)}</stringProp>
+          </LoopController>
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="[S3] POST /mix/fe/api/v1/email-setting/toggle" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp><stringProp name="Argument.value">{&quot;user_type&quot;:&quot;seeker&quot;,&quot;email_group_id&quot;:${opGroup},&quot;subscribe_status&quot;:${opStatus},&quot;additional_data&quot;:{&quot;user_agent&quot;:&quot;qa-jmeter-js8976&quot;}}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${mixBase}/email-setting/toggle</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Lấy thao tác email thứ ei" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters">email</stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] PreProcessor chung. Parameters:
+//   consent -&gt; dùng token user vừa đăng ký (accept personal-data consent)
+//   email   -&gt; lấy thao tác email thứ ei (API cũ service-mix), đặt opGroup / opStatus
+//   pre     -&gt; lấy thao tác bật sẵn thứ pi (API mới communication-settings), đặt opNid
+def mode = (Parameters ?: '').trim()
+def users = props.get('td_users')
+def byIdx = { int idx -&gt; users.find { it.idx == idx } }
+if (mode == 'consent') {
+  vars.put('authVal', 'Bearer ' + vars.get('userToken'))
+} else if (mode == 'email') {
+  def n = (vars.get('ei') ?: '0') as int
+  def op = props.get('td_emailOps')[n]
+  def u = byIdx(op.idx)
+  vars.put('authVal', 'Bearer ' + u.token)
+  vars.put('opGroup', String.valueOf(op.group)); vars.put('opStatus', String.valueOf(op.status))
+  vars.put('opKey', u.key); vars.put('opIdx', String.valueOf(op.idx))
+  vars.put('ei', String.valueOf(n + 1))
+} else if (mode == 'pre') {
+  def n = (vars.get('pi') ?: '0') as int
+  def op = props.get('td_preOps')[n]
+  def u = byIdx(op.idx)
+  vars.put('authVal', 'Bearer ' + u.token)
+  vars.put('opNid', String.valueOf(op.nid)); vars.put('opKey', u.key)
+  vars.put('pi', String.valueOf(n + 1))
+}
+</stringProp>
+              </JSR223PreProcessor>
+              <hashTree/>
+              <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Ghi id row mix.email_setting" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] PostProcessor của &quot;POST email-setting/toggle&quot;: ghi id row mix.email_setting và trạng thái cuối theo group.
+import groovy.json.JsonSlurper
+
+def j = null
+try { j = new JsonSlurper().parseText(prev.getResponseDataAsString()) } catch (ex) { }
+def rowId = j?.data?.id
+if (!rowId) { log.warn(&quot;JS-8976 testdata: toggle email &quot; + String.valueOf(vars.get('opKey')) + &quot; không trả id&quot;); return }
+def u = props.get('td_users').find { it.idx == (vars.get('opIdx') as int) }
+u.emailRows[vars.get('opGroup')] = [id: rowId as long, group: vars.get('opGroup') as int, status: vars.get('opStatus') as int]
+</stringProp>
+              </JSR223PostProcessor>
+              <hashTree/>
+              <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="HTTP 2xx + code 200" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// Assertion chung: HTTP 2xx và JSON code = 200 (BE trả code trong body).
+import groovy.json.JsonSlurper
+
+def http = prev.getResponseCode() ?: ''
+def body = prev.getResponseDataAsString() ?: ''
+def j = null
+try { j = new JsonSlurper().parseText(body) } catch (ex) { }
+def code = j instanceof Map ? String.valueOf(j.code) : 'không phải JSON'
+if (!http.startsWith('2') || code != '200') {
+  AssertionResult.setFailure(true)
+  AssertionResult.setFailureMessage(&quot;HTTP &quot; + String.valueOf(http) + &quot;, code=&quot; + String.valueOf(code) + &quot;, body=&quot; + body.take(300))
+}
+</stringProp>
+              </JSR223Assertion>
+              <hashTree/>
+            </hashTree>
+          </hashTree>
+          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="[S4] Bật sẵn loại thông báo ở API mới (case migrate ghi đè)" enabled="true">
+            <boolProp name="LoopController.continue_forever">true</boolProp>
+            <stringProp name="LoopController.loops">${__groovy(props.get(&apos;td_preOps&apos;)?.size() ?: 0)}</stringProp>
+          </LoopController>
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="[S4] POST /communication-settings/notification-settings (enabled=true)" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp><stringProp name="Argument.value">{&quot;channel_id&quot;:1,&quot;notification_id&quot;:${opNid},&quot;enabled&quot;:true}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${csBase}/notification-settings</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Lấy thao tác bật sẵn thứ pi" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters">pre</stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] PreProcessor chung. Parameters:
+//   consent -&gt; dùng token user vừa đăng ký (accept personal-data consent)
+//   email   -&gt; lấy thao tác email thứ ei (API cũ service-mix), đặt opGroup / opStatus
+//   pre     -&gt; lấy thao tác bật sẵn thứ pi (API mới communication-settings), đặt opNid
+def mode = (Parameters ?: '').trim()
+def users = props.get('td_users')
+def byIdx = { int idx -&gt; users.find { it.idx == idx } }
+if (mode == 'consent') {
+  vars.put('authVal', 'Bearer ' + vars.get('userToken'))
+} else if (mode == 'email') {
+  def n = (vars.get('ei') ?: '0') as int
+  def op = props.get('td_emailOps')[n]
+  def u = byIdx(op.idx)
+  vars.put('authVal', 'Bearer ' + u.token)
+  vars.put('opGroup', String.valueOf(op.group)); vars.put('opStatus', String.valueOf(op.status))
+  vars.put('opKey', u.key); vars.put('opIdx', String.valueOf(op.idx))
+  vars.put('ei', String.valueOf(n + 1))
+} else if (mode == 'pre') {
+  def n = (vars.get('pi') ?: '0') as int
+  def op = props.get('td_preOps')[n]
+  def u = byIdx(op.idx)
+  vars.put('authVal', 'Bearer ' + u.token)
+  vars.put('opNid', String.valueOf(op.nid)); vars.put('opKey', u.key)
+  vars.put('pi', String.valueOf(n + 1))
+}
+</stringProp>
+              </JSR223PreProcessor>
+              <hashTree/>
+              <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="HTTP 2xx + code 200" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// Assertion chung: HTTP 2xx và JSON code = 200 (BE trả code trong body).
+import groovy.json.JsonSlurper
+
+def http = prev.getResponseCode() ?: ''
+def body = prev.getResponseDataAsString() ?: ''
+def j = null
+try { j = new JsonSlurper().parseText(body) } catch (ex) { }
+def code = j instanceof Map ? String.valueOf(j.code) : 'không phải JSON'
+if (!http.startsWith('2') || code != '200') {
+  AssertionResult.setFailure(true)
+  AssertionResult.setFailureMessage(&quot;HTTP &quot; + String.valueOf(http) + &quot;, code=&quot; + String.valueOf(code) + &quot;, body=&quot; + body.take(300))
+}
+</stringProp>
+              </JSR223Assertion>
+              <hashTree/>
+            </hashTree>
+          </hashTree>
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="[S5] Insert DB: push, unsubscribe, Job Alert cũ (job_saved_search, job_alert_search_logs)" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] Insert dữ liệu nguồn push (notification.notification_settings) và unsubscribe (mail.email_unsubscribe).
+// App cũ / link hủy trong email không gọi được từ web, nên insert đúng định dạng row thật (created_by = email user).
+import groovy.json.JsonOutput
+
+def tdDir = new File(props.get('td_dir'))
+def DB = props.get('td_DB')
+def scen = props.get('td_scen'); def users = props.get('td_users'); def cfg = props.get('td_cfg')
+def reason = JsonOutput.toJson(['Tôi cảm thấy bị làm phiền vì nhận quá nhiều email'])
+def conn = DB.connect(props, log)
+conn.autoCommit = false
+def nPush = 0, nUnsub = 0, nJa = 0
+try {
+  users.each { u -&gt;
+    def s = scen[u.idx]
+    u.pushRows = []; u.unsubRows = []
+    s.push.each { r -&gt;
+      def row = [t: r.t, ch: r.ch ?: 0, en: r.en ?: 0, ut: r.ut ?: 1, del: r.del ?: false]
+      row.id = DB.insert(conn, 'INSERT INTO notification.notification_settings (user_id,user_type,template_code,channel,is_enabled,created_by,updated_by,deleted_at) VALUES (?,?,?,?,?,?,?,' + (row.del ? 'NOW()' : 'NULL') + ')',
+        [u.id, row.ut, row.t, row.ch, row.en, u.email, u.email])
+      u.pushRows &lt;&lt; row; nPush++
+    }
+    s.unsub.each { r -&gt;
+      def row = [t: r.t, ot: r.ot ?: 'seeker', st: r.st ?: 1]
+      row.id = DB.insert(conn, &quot;INSERT INTO mail.email_unsubscribe (email,object_id,object_type,mail_template_code,mail_source,status,reason) VALUES (?,?,?,?,'mail',?,?)&quot;,
+        [u.email, u.id, row.ot, row.t, row.st, reason])
+      u.unsubRows &lt;&lt; row; nUnsub++
+    }
+    // Job Alert cũ (migrate service-seeker): web = job_saved_search, app = job_alert_search_logs + filters, pushOff = FB034/FB035 tắt
+    def ja = s.jobAlert
+    if (ja) {
+      u.jaWeb = []; u.jaApp = []; u.jaPush = []
+      ja.web.each { w -&gt;
+        def qs = 'q=' + URLEncoder.encode(w.q ?: '', 'UTF-8') + (w.prov ? '&amp;province_ids[0]=' + w.prov : '') + (w.extra ? '&amp;' + w.extra : '')
+        def age = (w.ageMin ?: 0) as int
+        def id = DB.insert(conn, &quot;INSERT INTO seeker.job_saved_search (seeker_id,query,current_url,allow_alert,frequency,channel_code,created_at,updated_at,created_by,updated_by,created_source,is_migrated) &quot; +
+          &quot;VALUES (?,?,?,?,?,'vl24h',NOW() - INTERVAL ? MINUTE,NOW() - INTERVAL ? MINUTE,?,?,'fe_pc',0)&quot;,
+          [u.id, qs, '/tim-kiem-viec-lam-nhanh?' + qs, w.allow ?: 0, w.freq ?: 1, age, age, u.email, u.email])
+        u.jaWeb &lt;&lt; (w + [id: id, query: qs]); nJa++
+      }
+      ja.app.each { a -&gt;
+        def age = (a.ageMin ?: 0) as int
+        def ctx = JsonOutput.toJson([keyword: a.q ?: '', filters: a.prov ? [[type: 'province', values: [a.prov as long]]] : [], component_source: 'job_feed'])
+        def id = DB.insert(conn, &quot;INSERT INTO seeker.job_alert_search_logs (seeker_id,keyword,search_context,search_count,status,created_by,created_source,component_source,created_at,updated_at,channel_code,is_migrated) &quot; +
+          &quot;VALUES (?,?,?,1,?,?,?,'job_feed',NOW() - INTERVAL ? MINUTE,NOW() - INTERVAL ? MINUTE,'vl24h',0)&quot;,
+          [u.id, a.q ?: '', ctx, a.status ?: 'ACTIVE', u.email, a.src ?: 'app', age, age])
+        if (a.prov) DB.insert(conn, &quot;INSERT INTO seeker.job_alert_search_filters (job_search_log_id,filter_type,filter_value,status,created_by,created_source,component_source,channel_code) &quot; +
+          &quot;VALUES (?,'province',?,'ACTIVE',?,?,'job_feed','vl24h')&quot;, [id, String.valueOf(a.prov), u.email, a.src ?: 'app'])
+        u.jaApp &lt;&lt; (a + [id: id]); nJa++
+      }
+      ja.pushOff.each { t -&gt;
+        def id = DB.insert(conn, 'INSERT INTO notification.notification_settings (user_id,user_type,template_code,channel,is_enabled,created_by,updated_by) VALUES (?,1,?,0,0,?,?)', [u.id, t, u.email, u.email])
+        u.jaPush &lt;&lt; [t: t, id: id]
+      }
+    }
+  }
+  def orphans = []
+  (cfg.orphanUnsub ?: []).eachWithIndex { o, k -&gt;
+    def row = [objectId: o.objectId, t: o.t, note: o.note]
+    row.id = DB.insert(conn, &quot;INSERT INTO mail.email_unsubscribe (email,object_id,object_type,mail_template_code,mail_source,status,reason) VALUES (?,?,'seeker',?,'mail',1,?)&quot;,
+      [&quot;qa-js8976-orphan-&quot; + String.valueOf(props.get('td_runId')) + &quot;-&quot; + String.valueOf(k) + &quot;@example.com&quot;.toString(), o.objectId, o.t, reason])
+    orphans &lt;&lt; row; nUnsub++
+  }
+  conn.commit()
+  props.put('td_orphans', orphans)
+} catch (ex) {
+  conn.rollback(); log.error('JS-8976 testdata: insert lỗi, đã rollback: ' + ex.message)
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(ex.message); SampleResult.setStopThread(true); return
+} finally { conn.close() }
+SampleResult.setResponseData(&quot;Đã insert &quot; + String.valueOf(nPush) + &quot; row push, &quot; + String.valueOf(nUnsub) + &quot; row unsubscribe (gồm &quot; + String.valueOf(props.get('td_orphans').size()) + &quot; row object_id lỗi), &quot; + String.valueOf(nJa) + &quot; row Job Alert cũ&quot;, 'UTF-8')
+</stringProp>
+          </JSR223Sampler>
+          <hashTree/>
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="[S6] Ghi manifest.json, accounts.json, test_data.md (lệnh Rancher + SQL)" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [SEED] Bước cuối: tính kỳ vọng, đối chiếu số row đang chờ migrate trên DB, ghi manifest.json, accounts.json, test_data.md vào runs/js8976_testdata/&lt;run&gt;/
+import groovy.json.JsonOutput
+
+def tdDir = new File(props.get('td_dir'))
+def DB = props.get('td_DB')
+def cfg = props.get('td_cfg'); def scen = props.get('td_scen'); def users = props.get('td_users').sort { it.idx }
+def b = props.get('td_baseline'); def runDir = new File(props.get('td_runDir')); def orphans = props.get('td_orphans') ?: []
+def mappedPush = cfg.pushMapped as Set; def mappedUnsub = cfg.unsubMapped.keySet()
+
+def emailRows = users.collectMany { u -&gt; u.emailRows.values().collect { it + [user: u.key] } }
+def pushRows = users.collectMany { u -&gt; (u.pushRows ?: []).collect { it + [user: u.key] } }
+def unsubRows = users.collectMany { u -&gt; (u.unsubRows ?: []).collect { it + [user: u.key] } }
+def pushOk = { r -&gt; r.ch == 0 &amp;&amp; r.en == 0 &amp;&amp; r.ut == 1 &amp;&amp; !r.del &amp;&amp; r.t in mappedPush }
+def unsubOk = { r -&gt; r.st == 1 &amp;&amp; r.ot == 'seeker' &amp;&amp; r.t in mappedUnsub }
+def exp = [email: emailRows.count { it.status == 2 }, push: pushRows.count { pushOk(it) }, unsub: unsubRows.count { unsubOk(it) },
+           pushUsers: pushRows.findAll { pushOk(it) }*.user.unique().size()]
+def ids = { l -&gt; l*.id.findAll { it }.sort() }
+def emailIds = ids(emailRows), pushIds = ids(pushRows), unsubIds = ids(unsubRows + orphans)
+def userIn = users*.id.join(', ')
+
+def conn = DB.connect(props, log)
+def pending, preRows, jaPend
+try {
+  pending = DB.rows(conn, &quot;&quot;&quot;SELECT
+    (SELECT COUNT(*) FROM mix.email_setting WHERE subscribe_status = 2 AND is_communication_migrated IS NULL AND id &gt; ?) AS email,
+    (SELECT COUNT(*) FROM notification.notification_settings WHERE is_enabled = 0 AND user_type = 1 AND channel = 0 AND deleted_at IS NULL
+       AND is_communication_migrated IS NULL AND id &gt; ? AND template_code IN (&quot;&quot;&quot; + String.valueOf(cfg.pushMapped.collect { &quot;'&quot; + it + &quot;'&quot; }.join(',')) + &quot;&quot;&quot;)) AS push,
+    (SELECT COUNT(*) FROM mail.email_unsubscribe WHERE status = 1 AND object_type = 'seeker' AND id &gt; ?
+       AND BINARY mail_template_code IN (&quot;&quot;&quot; + String.valueOf(mappedUnsub.collect { &quot;'&quot; + it + &quot;'&quot; }.join(',')) + &quot;&quot;&quot;)) AS unsub&quot;&quot;&quot;, [b.email, b.push, b.unsub])[0]
+  preRows = users.any { scen[it.idx].preEnable } ? DB.rows(conn, &quot;SELECT id, user_id, notification_id, is_disabled, created_source FROM communication_settings.user_notification_settings WHERE user_id IN (&quot; + String.valueOf(userIn) + &quot;)&quot;) : []
+  jaPend = DB.rows(conn, &quot;SELECT (SELECT COUNT(*) FROM seeker.job_saved_search WHERE is_migrated = 0) AS web, (SELECT COUNT(*) FROM seeker.job_alert_search_logs WHERE is_migrated = 0 AND status = 'ACTIVE' AND created_source = 'app') AS app&quot;)[0]
+} finally { conn.close() }
+
+// Job Alert (migrate service-seeker)
+def jaUsers = users.findAll { scen[it.idx].jobAlert }
+def jaWebRows = jaUsers.collectMany { it.jaWeb ?: [] }, jaAppRows = jaUsers.collectMany { it.jaApp ?: [] }
+def jaAppSel = jaAppRows.findAll { (it.status ?: 'ACTIVE') == 'ACTIVE' &amp;&amp; (it.src ?: 'app') == 'app' }
+def jaExpActive = jaUsers.sum { u -&gt; def j = scen[u.idx].jobAlert; (j.expectActiveCount != null ? j.expectActiveCount : (j.expectActive ?: []).size()) as int } ?: 0
+def jaExpDeleted = jaUsers.sum { u -&gt; (scen[u.idx].jobAlert.expectDeletedQ ?: []).size() } ?: 0
+def jaBefore = props.get('td_jaPendingBefore') ?: [web: 0, app: 0]
+
+def manifest = [runId: props.get('td_runId'), startedAt: props.get('td_startedAt'), baseline: b, expected: exp,
+  pushMapped: cfg.pushMapped, unsubMapped: cfg.unsubMapped, orphans: orphans, jaPendingBefore: jaBefore, preRows: preRows.collect { it.collectEntries { k, v -&gt; [k, v instanceof Number ? v.longValue() : v] } },
+  users: users.collect { u -&gt; def s = scen[u.idx]
+    [idx: u.idx, key: u.key, id: u.id, mobile: u.mobile, email: u.email, flow: s.flow, note: s.note, expectOff: s.expectOff ?: [],
+     preEnable: s.preEnable, emailRows: u.emailRows.values().toList(), pushRows: u.pushRows ?: [], unsubRows: u.unsubRows ?: [], jobAlert: scen[u.idx].jobAlert ? [web: u.jaWeb, app: u.jaApp, pushOff: u.jaPush,
+       expectActive: scen[u.idx].jobAlert.expectActive, expectActiveCount: scen[u.idx].jobAlert.expectActiveCount, expectDeletedQ: scen[u.idx].jobAlert.expectDeletedQ] : null] }]
+new File(runDir, 'manifest.json').write(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)), 'UTF-8')
+new File(runDir, 'accounts.json').write(JsonOutput.prettyPrint(JsonOutput.toJson(users.collect { [key: it.key, seeker_id: it.id, mobile: it.mobile,
+  email: it.email, password: it.password, token: it.token] })), 'UTF-8')
+new File(runDir.parentFile, 'latest.txt').write(runDir.name, 'UTF-8')
+
+def fmtOff = { l -&gt; l ? l.collect { it.replace('/E', '/Email').replace('/P', '/Push') }.join(', ') : 'Không có' }
+def src = { u -&gt; def parts = []
+  if (u.emailRows) parts &lt;&lt; 'Email ' + u.emailRows.values().collect { &quot;g&quot; + String.valueOf(it.group) + &quot;=&quot; + String.valueOf(it.status == 2 ? 'tắt' : 'bật') + &quot; (mix &quot; + String.valueOf(it.id) + &quot;)&quot; }.join(', ')
+  if (u.pushRows) parts &lt;&lt; 'Push ' + u.pushRows.collect { r -&gt; r.t + (pushOk(r) ? '' : '*') }.join(' ') + &quot; (&quot; + String.valueOf(u.pushRows*.id.min()) + &quot;-&quot; + String.valueOf(u.pushRows*.id.max()) + &quot;)&quot;
+  if (u.unsubRows) parts &lt;&lt; 'Unsub ' + u.unsubRows.collect { r -&gt; r.t + (unsubOk(r) ? '' : '*') }.join(' ') + &quot; (&quot; + String.valueOf(u.unsubRows*.id.min()) + &quot;-&quot; + String.valueOf(u.unsubRows*.id.max()) + &quot;)&quot;
+  if (scen[u.idx].preEnable) parts &lt;&lt; 'Bật sẵn ở API mới loại ' + scen[u.idx].preEnable.join(', ')
+  parts ? parts.join('; ') : '-' }
+def table = users.findAll { !scen[it.idx].jobAlert }.collect { u -&gt; &quot;| &quot; + String.valueOf(u.key) + &quot; | &quot; + String.valueOf(u.id) + &quot; | &quot; + String.valueOf(u.mobile) + &quot; | &quot; + String.valueOf(scen[u.idx].note) + &quot; | &quot; + String.valueOf(src(u)) + &quot; | &quot; + String.valueOf(fmtOff(scen[u.idx].expectOff)) + &quot; | &quot; + String.valueOf(scen[u.idx].flow) + &quot; |&quot; }.join('\n')
+table += '\n' + orphans.collect { &quot;| (không user) | object_id &quot; + String.valueOf(it.objectId) + &quot; | - | &quot; + String.valueOf(it.note) + &quot; | Unsub &quot; + String.valueOf(it.t) + &quot; (&quot; + String.valueOf(it.id) + &quot;) | Không tạo row đích | JS-9077 F06 |&quot; }.join('\n')
+
+def jaFmt = { a -&gt; String.valueOf(a.freq) + '/' + (a.email ? 'Email' : '-') + '/' + (a.app ? 'App' : '-') + ' từ ' + a.src }
+def jaTable = jaUsers.collect { u -&gt; def j = scen[u.idx].jobAlert
+  def srcTxt = []
+  if (u.jaWeb) srcTxt &lt;&lt; 'Web: ' + u.jaWeb.collect { w -&gt; (w.q ? &quot;'&quot; + w.q + &quot;'&quot; : '(rỗng)') + (w.prov ? ' tỉnh ' + w.prov : '') + (w.extra ? ' ' + w.extra : '') + ' freq ' + w.freq + ' allow ' + (w.allow ?: 0) }.join('; ') + ' (id ' + u.jaWeb*.id.min() + '-' + u.jaWeb*.id.max() + ')'
+  if (u.jaApp) srcTxt &lt;&lt; 'App: ' + u.jaApp.collect { a -&gt; (a.q ? &quot;'&quot; + a.q + &quot;'&quot; : '(rỗng)') + (a.prov ? ' tỉnh ' + a.prov : '') + ((a.status ?: 'ACTIVE') != 'ACTIVE' ? ' ' + a.status : '') + ((a.src ?: 'app') != 'app' ? ' nguồn ' + a.src : '') }.join('; ') + ' (id ' + u.jaApp*.id.min() + '-' + u.jaApp*.id.max() + ')'
+  if (u.jaPush) srcTxt &lt;&lt; 'Tắt push ' + u.jaPush*.t.join(', ')
+  def expTxt = j.expectActive != null ? (j.expectActive ? j.expectActive.collect { a -&gt; &quot;'&quot; + a.q.trim() + &quot;'&quot; + (a.prov ? ' tỉnh ' + a.prov : '') + (a.salary ? ' lương ' + a.salary : '') + ' = ' + jaFmt(a) }.join('; ') : 'Không có alert')
+                                    : String.valueOf(j.expectActiveCount) + ' alert active' + (j.expectDeletedQ ? ', soft-delete ' + j.expectDeletedQ.join(', ') : ', không xóa')
+  '| ' + u.key + ' | ' + u.id + ' | ' + u.mobile + ' | ' + scen[u.idx].note + ' | ' + srcTxt.join('&lt;br&gt;') + ' | ' + expTxt + ' | ' + scen[u.idx].flow + ' |' }.join('\n')
+
+def tpl = new File(tdDir, 'note_template.md').getText('UTF-8')
+def rep = [RUN: manifest.runId, STARTED: manifest.startedAt, B_EMAIL: b.email, B_PUSH: b.push, B_UNSUB: b.unsub, B_TARGET: b.target,
+  EXP_EMAIL: exp.email, EXP_PUSH: exp.push, EXP_PUSH_USERS: exp.pushUsers, EXP_UNSUB: exp.unsub,
+  PEND_EMAIL: pending.email, PEND_PUSH: pending.push, PEND_UNSUB: pending.unsub,
+  EMAIL_MIN: emailIds ? emailIds.min() : '-', EMAIL_MAX: emailIds ? emailIds.max() : '-', PUSH_MIN: pushIds ? pushIds.min() : '-', PUSH_MAX: pushIds ? pushIds.max() : '-',
+  UNSUB_MIN: unsubIds ? unsubIds.min() : '-', UNSUB_MAX: unsubIds ? unsubIds.max() : '-', USER_IN: userIn, TABLE: table,
+  PRE_IDS: preRows ? preRows*.id.join(', ') : '0', ORPHAN_IDS: orphans ? orphans*.objectId.join(', ') : '0',
+  JA_TABLE: jaTable, JA_WEB: jaWebRows.size(), JA_APP_ALL: jaAppRows.size(), JA_APP_SEL: jaAppSel.size(), JA_ACTIVE: jaExpActive, JA_DELETED: jaExpDeleted,
+  JA_PEND_WEB: jaPend.web, JA_PEND_APP: jaPend.app, JA_OTHERS_WEB: jaBefore.web, JA_OTHERS_APP: jaBefore.app,
+  JA_SEEKER_IN: jaUsers ? jaUsers*.id.join(', ') : '0', JA_WEB_MIN: jaWebRows ? jaWebRows*.id.min() : 0, JA_WEB_MAX: jaWebRows ? jaWebRows*.id.max() : 0,
+  JA_APP_MIN: jaAppRows ? jaAppRows*.id.min() : 0, JA_APP_MAX: jaAppRows ? jaAppRows*.id.max() : 0, RUN_DIR: runDir.absolutePath.replace('\\', '/')]
+rep.each { k, v -&gt; tpl = tpl.replace('{{' + k + '}}', String.valueOf(v)) }
+new File(runDir, 'test_data.md').write(tpl, 'UTF-8')
+
+def expUnsubDb = exp.unsub + orphans.count { it.t in mappedUnsub } // row object_id lỗi cũng là mã đủ điều kiện nên nằm trong số đếm DB
+def warn = (pending.email != exp.email || pending.push != exp.push || pending.unsub != expUnsubDb) ?
+  &quot; | LƯU Ý: số row chờ migrate trên DB (email &quot; + String.valueOf(pending.email) + &quot;, push &quot; + String.valueOf(pending.push) + &quot;, unsub &quot; + String.valueOf(pending.unsub) + &quot;) khác kỳ vọng -&gt; có row của người khác sau mốc id&quot; : ''
+def msg = &quot;Xong run &quot; + String.valueOf(manifest.runId) + &quot;: &quot; + String.valueOf(users.size()) + &quot; user | kỳ vọng dry-run email &quot; + String.valueOf(exp.email) + &quot;, push &quot; + String.valueOf(exp.push) + &quot; (&quot; + String.valueOf(exp.pushUsers) + &quot; user), unsub &quot; + String.valueOf(exp.unsub) + &quot; | Job Alert web &quot; + String.valueOf(jaWebRows.size()) + &quot;, app &quot; + String.valueOf(jaAppSel.size()) + &quot; (người khác đang chờ: web &quot; + String.valueOf(jaBefore.web) + &quot;, app &quot; + String.valueOf(jaBefore.app) + &quot;) | ghi chú: &quot; + String.valueOf(runDir) + &quot;/test_data.md&quot; + String.valueOf(warn) + &quot;&quot;
+log.info('JS-8976 testdata: ' + msg)
+SampleResult.setResponseData(msg, 'UTF-8')
+</stringProp>
+          </JSR223Sampler>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="VERIFY - đối chiếu sau migrate (mode=verify)" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration"></stringProp>
+        <stringProp name="ThreadGroup.delay"></stringProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Chỉ chạy khi mode=verify" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(vars.get(&quot;mode&quot;) == &quot;verify&quot;)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+          <boolProp name="IfController.useExpression">true</boolProp>
+        </IfController>
+        <hashTree>
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="[V1] Đối chiếu kết quả migrate theo manifest -> verify_report.md" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">// [VERIFY] Đối chiếu kết quả sau khi chạy 3 script migrate trên Rancher. Đọc manifest của run (-Jrun=&lt;runId&gt;, mặc định run mới nhất).
+// Chỉ SELECT. Ghi verify_report.md vào thư mục run. Sampler FAIL nếu có case FAIL.
+import groovy.json.JsonSlurper
+import org.apache.jmeter.services.FileServer
+// Helper DB (MariaDB QC): tự tìm mariadb-java-client*.jar, thông tin đăng nhập từ -JdbHost/-JdbUser/-JdbPass,
+// -JdbEnvFile, &lt;repo&gt;/qc-db.local hoặc D:/_checklist_tc_jira_N_ReleaseNote/.env (biến QC_DB_*). Không ghi mật khẩu vào repo.
+def DB = ({
+def findJar = { p -&gt;
+  def cands = []
+  [p.getProperty('dbDriverJar'), System.getenv('MARIADB_JDBC_JAR')].findAll { it }.each { cands &lt;&lt; new File(it) }
+  def home = System.getProperty('user.home')
+  def jmHome = System.getProperty('jmeter.home') ?: ''
+  [new File(jmHome, 'lib'), new File(jmHome, 'lib/ext')].each { d -&gt; d.listFiles()?.findAll { it.name ==~ /mariadb-java-client.*\.jar/ }?.each { cands &lt;&lt; it } }
+  new File(home, '.m2/repository/org/mariadb/jdbc/mariadb-java-client').listFiles()?.sort { it.name }?.reverse()?.each { v -&gt;
+    v.listFiles()?.findAll { it.name.endsWith('.jar') &amp;&amp; !it.name.contains('sources') }?.each { cands &lt;&lt; it } }
+  new File(home, 'AppData/Roaming/DBeaverData/drivers/maven/maven-central/org.mariadb.jdbc').listFiles()
+    ?.findAll { it.name ==~ /mariadb-java-client-[\d.]+\.jar/ }?.sort { it.name }?.reverse()?.each { cands &lt;&lt; it }
+  cands.find { it?.isFile() }
+}
+
+def loadCreds = { p -&gt;
+  def c = [host: p.getProperty('dbHost'), port: p.getProperty('dbPort'), user: p.getProperty('dbUser'), pass: p.getProperty('dbPass')]
+  if (c.host &amp;&amp; c.user &amp;&amp; c.pass) return c
+  def base = org.apache.jmeter.services.FileServer.getFileServer().getBaseDir() ?: '.'
+  def files = [p.getProperty('dbEnvFile'), new File(base, '../qc-db.local').path, 'qc-db.local', 'D:/_checklist_tc_jira_N_ReleaseNote/.env']
+  def f = files.findAll { it }.collect { new File(it) }.find { it.isFile() }
+  if (!f) return null
+  def env = [:]
+  f.eachLine('UTF-8') { line -&gt; def m = line =~ /^\s*(QC_DB_\w+)\s*=\s*(.*?)\s*$/; if (m) env[m[0][1]] = m[0][2].replaceAll(/^[&quot;']|[&quot;']$/, '') }
+  [host: env.QC_DB_HOST, port: env.QC_DB_PORT ?: '3306', user: env.QC_DB_USER, pass: env.QC_DB_PASSWORD, from: f.path]
+}
+
+def connect = { p, lg -&gt;
+  def jar = findJar(p)
+  if (!jar) throw new IllegalStateException('Không tìm thấy mariadb-java-client*.jar (truyền -JdbDriverJar=&lt;đường dẫn jar&gt;)')
+  def c = loadCreds(p)
+  if (!c?.host || !c?.user || !c?.pass) throw new IllegalStateException('Thiếu thông tin DB QC (-JdbHost/-JdbUser/-JdbPass hoặc file .env có QC_DB_*)')
+  def cl = new URLClassLoader([jar.toURI().toURL()] as URL[], this.class.classLoader)
+  def drv = cl.loadClass('org.mariadb.jdbc.Driver').getDeclaredConstructor().newInstance()
+  def info = new Properties(); info.setProperty('user', c.user); info.setProperty('password', c.pass)
+  java.sql.Connection conn = drv.connect(&quot;jdbc:mariadb://&quot; + String.valueOf(c.host) + &quot;:&quot; + String.valueOf(c.port ?: 3306) + &quot;/?connectTimeout=15000&amp;socketTimeout=60000&quot;, info)
+  if (conn == null) throw new IllegalStateException('Driver không nhận URL jdbc:mariadb')
+  lg.info(&quot;JS-8976 testdata: kết nối DB &quot; + String.valueOf(c.host) + &quot; bằng &quot; + String.valueOf(jar.name) + &quot;&quot; + String.valueOf(c.from ? &quot; (thông tin từ &quot; + String.valueOf(c.from) + &quot;)&quot; : ''))
+  conn
+}
+
+def rows = { java.sql.Connection conn, String sql, List params = [] -&gt;
+  def st = conn.prepareStatement(sql)
+  params.eachWithIndex { v, i -&gt; st.setObject(i + 1, v) }
+  def rs = st.executeQuery(); def md = rs.metaData; def out = []
+  while (rs.next()) { def r = [:]; (1..md.columnCount).each { r[md.getColumnLabel(it)] = rs.getObject(it) }; out &lt;&lt; r }
+  rs.close(); st.close(); out
+}
+
+def insert = { java.sql.Connection conn, String sql, List params -&gt;
+  def st = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)
+  params.eachWithIndex { v, i -&gt; st.setObject(i + 1, v) }
+  st.executeUpdate(); def k = st.generatedKeys; Long id = k.next() ? k.getLong(1) : null
+  k.close(); st.close(); id
+}
+
+def maxIds = { java.sql.Connection conn -&gt;
+  def q = { String t -&gt; rows(conn, &quot;SELECT COALESCE(MAX(id),0) AS m FROM &quot; + String.valueOf(t) + &quot;&quot;)[0].m as long }
+  [email: q('mix.email_setting'), push: q('notification.notification_settings'), unsub: q('mail.email_unsubscribe'),
+   target: q('communication_settings.user_notification_settings'), jaWeb: q('seeker.job_saved_search'),
+   jaApp: q('seeker.job_alert_search_logs'), jaTarget: q('seeker.seeker_job_alert')]
+}
+
+[connect: connect, rows: rows, insert: insert, maxIds: maxIds]
+})()
+
+def base = FileServer.getFileServer().getBaseDir() ?: '.'
+def tdDir = [new File(base, 'js8976_testdata'), new File(base, 'plans/js8976_testdata')].find { it.isDirectory() }
+def repo = new File(base).name == 'plans' ? new File(base).parentFile : new File(base)
+def root = new File(repo, 'runs/js8976_testdata')
+def runId = props.getProperty('run') ?: (new File(root, 'latest.txt').isFile() ? new File(root, 'latest.txt').getText('UTF-8').trim() : null)
+def mf = runId ? new File(root, &quot;&quot; + String.valueOf(runId) + &quot;/manifest.json&quot;) : null
+if (!mf?.isFile()) { SampleResult.setSuccessful(false); SampleResult.setResponseMessage(&quot;Không thấy manifest (run=&quot; + String.valueOf(runId) + &quot;) trong &quot; + String.valueOf(root) + &quot;&quot;); return }
+def m = new JsonSlurper().parse(mf, 'UTF-8')
+def mappedPush = m.pushMapped as Set
+def pushOk = { r -&gt; r.ch == 0 &amp;&amp; r.en == 0 &amp;&amp; r.ut == 1 &amp;&amp; !r.del &amp;&amp; r.t in mappedPush }
+def preIds = (m.preRows ?: [])*.id.collect { it as long } as Set
+def one = { v -&gt; v == true || (v instanceof Number &amp;&amp; v.intValue() == 1) || v == '1' }
+def out = [], nPass = 0, nFail = 0
+def check = { String name, boolean ok, String detail -&gt; out &lt;&lt; &quot;| &quot; + String.valueOf(ok ? 'PASS' : 'FAIL') + &quot; | &quot; + String.valueOf(name) + &quot; | &quot; + String.valueOf(detail) + &quot; |&quot;; ok ? nPass++ : nFail++ }
+
+def conn = DB.connect(props, log)
+try {
+  m.users.each { u -&gt;
+    def rows = DB.rows(conn, 'SELECT id, channel_id, notification_id, is_disabled, created_source, user_type FROM communication_settings.user_notification_settings WHERE user_id = ?', [u.id])
+    def off = rows.findAll { one(it.is_disabled) }.collect { &quot;&quot; + String.valueOf(it.notification_id) + &quot;/&quot; + String.valueOf(it.channel_id == 1 ? 'E' : 'P') + &quot;&quot;.toString() }.sort()
+    def exp = (u.expectOff ?: []).sort()
+    def dup = rows.size() != rows.collect { &quot;&quot; + String.valueOf(it.channel_id) + &quot;-&quot; + String.valueOf(it.notification_id) + &quot;&quot; }.unique().size()
+    def badSrc = rows.findAll { one(it.is_disabled) &amp;&amp; !(((it.id as long) in preIds)) &amp;&amp; it.created_source != 'migration' }
+    def preSrc = rows.findAll { (it.id as long) in preIds }.collect { &quot;row &quot; + String.valueOf(it.id) + &quot; created_source=&quot; + String.valueOf(it.created_source) + &quot;&quot; }
+    def ok = off == exp &amp;&amp; !dup &amp;&amp; rows.every { one(it.user_type) } &amp;&amp; !badSrc
+    check(&quot;&quot; + String.valueOf(u.key) + &quot; &quot; + String.valueOf(u.id) + &quot; - &quot; + String.valueOf(u.note) + &quot;&quot;, ok, &quot;kỳ vọng OFF &quot; + String.valueOf(exp ?: '[]') + &quot;, thực tế &quot; + String.valueOf(off ?: '[]') + &quot;&quot; + String.valueOf(dup ? '; có row trùng' : '') +
+      (badSrc ? &quot;; row mới không phải migration: &quot; + String.valueOf(badSrc*.id) + &quot;&quot; : '') + (preSrc ? &quot;; bật sẵn: &quot; + String.valueOf(preSrc.join(', ')) + &quot;&quot; : ''))
+  }
+  def emailRows = m.users.collectMany { it.emailRows ?: [] }
+  if (emailRows) {
+    def cur = DB.rows(conn, &quot;SELECT id, is_communication_migrated AS mk FROM mix.email_setting WHERE id IN (&quot; + String.valueOf(emailRows*.id.join(',')) + &quot;)&quot;).collectEntries { [(it.id as long): it.mk] }
+    def bad = emailRows.findAll { r -&gt; one(cur[r.id as long]) != (r.status == 2) }
+    check('Cờ đánh dấu email (row tắt = 1, row bật = NULL)', !bad, bad ? &quot;sai ở row &quot; + String.valueOf(bad*.id) + &quot;&quot; : &quot;&quot; + String.valueOf(emailRows.size()) + &quot; row đúng&quot;)
+  }
+  def pushRows = m.users.collectMany { it.pushRows ?: [] }
+  if (pushRows) {
+    def cur = DB.rows(conn, &quot;SELECT id, is_communication_migrated AS mk FROM notification.notification_settings WHERE id IN (&quot; + String.valueOf(pushRows*.id.join(',')) + &quot;)&quot;).collectEntries { [(it.id as long): it.mk] }
+    def bad = pushRows.findAll { r -&gt; one(cur[r.id as long]) != pushOk(r) }
+    check('Cờ đánh dấu push (row đủ điều kiện = 1, còn lại NULL)', !bad, bad ? &quot;sai ở row &quot; + String.valueOf(bad*.id) + &quot;&quot; : &quot;&quot; + String.valueOf(pushRows.size()) + &quot; row đúng&quot;)
+  }
+  if (m.orphans) {
+    def n = DB.rows(conn, &quot;SELECT COUNT(*) AS n FROM communication_settings.user_notification_settings WHERE user_id IN (&quot; + String.valueOf(m.orphans*.objectId.findAll { it &lt; 4294967296L }.join(',')) + &quot;)&quot;)[0].n
+    check('Row unsubscribe object_id lỗi không tạo dữ liệu', (n as long) == 0, &quot;&quot; + String.valueOf(n) + &quot; row đích&quot;)
+  }
+  // ---- Job Alert (migrate service-seeker: seeker_job_alert_migrate) ----
+  def norm = { v -&gt; v == null ? '' : String.valueOf(v).trim().toLowerCase() }
+  def slurp = new JsonSlurper()
+  def jaUsers = m.users.findAll { it.jobAlert }
+  jaUsers.each { u -&gt;
+    def j = u.jobAlert
+    def rows = DB.rows(conn, &quot;SELECT id, search_context, frequency, is_email_enable, is_app_enable, migrated_from, migrated_id, created_source, status FROM seeker.seeker_job_alert WHERE seeker_id = ? AND migrated_from IS NOT NULL&quot;, [u.id])
+    rows.each { r -&gt; try { r.ctx = slurp.parseText(String.valueOf(r.search_context)) } catch (ex) { r.ctx = [:] } }
+    def active = rows.findAll { String.valueOf(it.status) == '1' }
+    def deleted = rows.findAll { String.valueOf(it.status) == '99' }
+    def msgs = []
+    if (j.expectActive != null) {
+      def used = []
+      j.expectActive.each { e -&gt;
+        def hit = active.find { r -&gt; !(r.id in used) &amp;&amp; norm(r.ctx.q) == norm(e.q) &amp;&amp; String.valueOf(r.ctx.provinces ?: '') == String.valueOf(e.prov ?: '') &amp;&amp;
+          (e.salary ? String.valueOf(r.ctx.salary_range) == String.valueOf(e.salary) : r.ctx.salary_range == null) }
+        def label = &quot;'&quot; + e.q.trim() + &quot;'&quot; + (e.prov ? ' tỉnh ' + e.prov : '') + (e.salary ? ' lương ' + e.salary : '')
+        if (!hit) { msgs &lt;&lt; 'thiếu ' + label; return }
+        used &lt;&lt; hit.id
+        def src = hit.migrated_from == 'job_saved_search' ? 'web' : (hit.migrated_from == 'job_alert_search_logs' ? 'app' : String.valueOf(hit.migrated_from))
+        def act = [freq: (hit.frequency as int), email: one(hit.is_email_enable) ? 1 : 0, app: one(hit.is_app_enable) ? 1 : 0, src: src]
+        def expv = [freq: e.freq as int, email: e.email as int, app: e.app as int, src: e.src]
+        if (act != expv) msgs &lt;&lt; label + ': kỳ vọng ' + expv + ', thực tế ' + act
+      }
+      def extra = active.findAll { !(it.id in used) }
+      if (extra) msgs &lt;&lt; 'thừa ' + extra.size() + ' alert: ' + extra.collect { &quot;'&quot; + it.ctx.q + &quot;' tỉnh &quot; + it.ctx.provinces }.join(', ')
+    } else {
+      if (active.size() != (j.expectActiveCount as int)) msgs &lt;&lt; 'active ' + active.size() + ' (kỳ vọng ' + j.expectActiveCount + ')'
+      def delQ = deleted.collect { norm(it.ctx.q) }.sort(); def expDel = (j.expectDeletedQ ?: []).collect { norm(it) }.sort()
+      if (delQ != expDel) msgs &lt;&lt; 'soft-delete ' + delQ + ' (kỳ vọng ' + expDel + ')'
+    }
+    if (j.expectActive != null &amp;&amp; deleted) msgs &lt;&lt; 'có ' + deleted.size() + ' alert status 99 không mong đợi'
+    check('Job Alert ' + u.key + ' ' + u.id + ' - ' + u.note, !msgs, msgs ? msgs.join('; ') : ('active ' + active.size() + ', soft-delete ' + deleted.size()))
+  }
+  def jaWeb = jaUsers.collectMany { it.jobAlert.web ?: [] }, jaApp = jaUsers.collectMany { it.jobAlert.app ?: [] }
+  if (jaWeb) {
+    def cur = DB.rows(conn, &quot;SELECT id, is_migrated AS mk FROM seeker.job_saved_search WHERE id IN (&quot; + jaWeb*.id.join(',') + &quot;)&quot;).collectEntries { [(it.id as long): it.mk] }
+    def bad = jaWeb.findAll { w -&gt; !w.invalid &amp;&amp; !one(cur[w.id as long]) }
+    check('Job Alert: cờ is_migrated của row web = 1', !bad, bad ? 'còn 0 ở row ' + bad*.id : jaWeb.size() + ' row đúng (row rỗng không kiểm)')
+  }
+  if (jaApp) {
+    def cur = DB.rows(conn, &quot;SELECT id, is_migrated AS mk FROM seeker.job_alert_search_logs WHERE id IN (&quot; + jaApp*.id.join(',') + &quot;)&quot;).collectEntries { [(it.id as long): it.mk] }
+    def sel = { a -&gt; (a.status ?: 'ACTIVE') == 'ACTIVE' &amp;&amp; (a.src ?: 'app') == 'app' }
+    def bad = jaApp.findAll { a -&gt; !a.invalid &amp;&amp; one(cur[a.id as long]) != sel(a) }
+    check('Job Alert: cờ is_migrated của row app (ACTIVE + nguồn app = 1, còn lại 0)', !bad, bad ? 'sai ở row ' + bad*.id : jaApp.size() + ' row đúng (row rỗng không kiểm)')
+  }
+  def foreign = DB.rows(conn, &quot;SELECT id, user_id FROM communication_settings.user_notification_settings WHERE created_source = 'migration' AND created_at &gt;= ? AND user_id NOT IN (&quot; + String.valueOf(m.users*.id.join(',')) + &quot;)&quot;, [m.startedAt])
+  check('Không có row migration của user ngoài run', !foreign, foreign ? &quot;&quot; + String.valueOf(foreign.size()) + &quot; row: &quot; + foreign.take(10).collect { &quot;&quot; + String.valueOf(it.id) + &quot;/u&quot; + String.valueOf(it.user_id) + &quot;&quot; }.join(', ') : '0 row')
+} finally { conn.close() }
+
+def report = &quot;# Kết quả đối chiếu migrate - run &quot; + String.valueOf(m.runId) + &quot;\n\nThời điểm: &quot; + String.valueOf(new Date().format('yyyy-MM-dd HH:mm:ss')) + &quot; · **&quot; + String.valueOf(nPass) + &quot; PASS / &quot; + String.valueOf(nFail) + &quot; FAIL**\n\n| Kết quả | Case | Chi tiết |\n|---|---|---|\n&quot; + out.join('\n') + '\n'
+new File(mf.parentFile, 'verify_report.md').write(report, 'UTF-8')
+log.info(&quot;JS-8976 verify: &quot; + String.valueOf(nPass) + &quot; PASS / &quot; + String.valueOf(nFail) + &quot; FAIL -&gt; &quot; + String.valueOf(mf.parentFile) + &quot;/verify_report.md&quot;)
+SampleResult.setResponseData(report, 'UTF-8')
+if (nFail) { SampleResult.setSuccessful(false); SampleResult.setResponseMessage(&quot;&quot; + String.valueOf(nFail) + &quot; case FAIL (xem verify_report.md)&quot;) }
+</stringProp>
+          </JSR223Sampler>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
