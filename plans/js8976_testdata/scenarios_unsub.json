@@ -1,0 +1,191 @@
+{
+ "_doc": "Bộ case chỉ cho migrate unsubscribe (service-mail, JS-9077). Chạy: -Jscenarios=scenarios_unsub.json. Cùng định dạng với scenarios.json.",
+ "pushMapped": [
+  "FB013",
+  "FB016",
+  "FB036",
+  "FB301",
+  "FB302",
+  "FB303",
+  "FB306",
+  "FB014",
+  "FB017",
+  "FB021",
+  "FB004",
+  "FB005",
+  "FB006",
+  "FB007",
+  "FB008",
+  "FB009",
+  "FB010",
+  "FB011",
+  "FB018",
+  "FB019",
+  "FB020",
+  "EMAIL_PROFILE_COMPLETION_1",
+  "EMAIL_PROFILE_COMPLETION_2",
+  "EMAIL_PROFILE_COMPLETION_3",
+  "FB026"
+ ],
+ "unsubMapped": {
+  "Job_Recommend_BestMatch": 1,
+  "Email_Remind_Apply_Job": 2,
+  "EMAIL_JS_APPLICATION_STATUS_SUBMITTED": 3,
+  "EMAIL_JS_APPLICATION_STATUS_VIEWED": 3,
+  "EMAIL_JS_APPLICATION_STATUS_REVIEWED_FIT": 3,
+  "EMAIL_JS_APPLICATION_STATUS_REVIEWED_NOT_FIT": 3,
+  "email_recommendation_for_low_performed_jobs": 5,
+  "email_js_salary_change_alert": 6,
+  "20260309_500am_js_email_feature": 7,
+  "20260325_500am_js_email_feature": 7,
+  "20260415_500am_js_email_feature": 7
+ },
+ "users": [
+  {
+   "key": "u12",
+   "flow": "JS-9077 F01",
+   "note": "Unsub Job_Recommend_BestMatch",
+   "unsub": [
+    {
+     "t": "Job_Recommend_BestMatch"
+    }
+   ],
+   "expectOff": [
+    "1/E"
+   ]
+  },
+  {
+   "key": "u13",
+   "flow": "JS-9077 F01, F02",
+   "note": "Unsub 4 mã EMAIL_JS_APPLICATION_STATUS_*",
+   "unsub": [
+    {
+     "t": "EMAIL_JS_APPLICATION_STATUS_SUBMITTED"
+    },
+    {
+     "t": "EMAIL_JS_APPLICATION_STATUS_VIEWED"
+    },
+    {
+     "t": "EMAIL_JS_APPLICATION_STATUS_REVIEWED_FIT"
+    },
+    {
+     "t": "EMAIL_JS_APPLICATION_STATUS_REVIEWED_NOT_FIT"
+    }
+   ],
+   "expectOff": [
+    "3/E"
+   ]
+  },
+  {
+   "key": "u14",
+   "flow": "JS-9077 F01, F03",
+   "note": "Unsub loại 5, 6, 7",
+   "unsub": [
+    {
+     "t": "email_recommendation_for_low_performed_jobs"
+    },
+    {
+     "t": "email_js_salary_change_alert"
+    },
+    {
+     "t": "20260325_500am_js_email_feature"
+    }
+   ],
+   "expectOff": [
+    "5/E",
+    "6/E",
+    "7/E"
+   ]
+  },
+  {
+   "key": "u15",
+   "flow": "JS-9077 F04, F09",
+   "note": "Unsub không đủ điều kiện: status 2, employer, Follow_Employer_V2, mã viết thường (chờ Q4)",
+   "unsub": [
+    {
+     "t": "Job_Recommend_BestMatch",
+     "st": 2
+    },
+    {
+     "t": "Email_Remind_Apply_Job",
+     "ot": "employer"
+    },
+    {
+     "t": "Follow_Employer_V2"
+    },
+    {
+     "t": "email_remind_apply_job"
+    }
+   ],
+   "expectOff": []
+  },
+  {
+   "key": "u16",
+   "flow": "-",
+   "note": "Đối chứng, không tắt gì",
+   "expectOff": []
+  },
+  {
+   "key": "u19",
+   "flow": "JS-9077 F01",
+   "note": "Unsub Email_Remind_Apply_Job",
+   "unsub": [
+    {
+     "t": "Email_Remind_Apply_Job"
+    }
+   ],
+   "expectOff": [
+    "2/E"
+   ]
+  },
+  {
+   "key": "u20",
+   "flow": "JS-9077 F02",
+   "note": "Unsub 2 mã email_feature gộp loại 7",
+   "unsub": [
+    {
+     "t": "20260309_500am_js_email_feature"
+    },
+    {
+     "t": "20260415_500am_js_email_feature"
+    }
+   ],
+   "expectOff": [
+    "7/E"
+   ]
+  },
+  {
+   "key": "u21",
+   "flow": "JS-9077 F08",
+   "note": "Bật sẵn loại 6 ở API mới + Unsub email_js_salary_change_alert -> ghi đè",
+   "preEnable": [
+    6
+   ],
+   "unsub": [
+    {
+     "t": "email_js_salary_change_alert"
+    }
+   ],
+   "expectOff": [
+    "6/E"
+   ]
+  }
+ ],
+ "orphanUnsub": [
+  {
+   "objectId": 4294967000,
+   "t": "Job_Recommend_BestMatch",
+   "note": "object_id không tồn tại (JS-9077 F06)"
+  },
+  {
+   "objectId": 0,
+   "t": "Job_Recommend_BestMatch",
+   "note": "object_id = 0 (JS-9077 F06)"
+  },
+  {
+   "objectId": 4294967296,
+   "t": "Job_Recommend_BestMatch",
+   "note": "object_id vượt INT UNSIGNED (JS-9077 F06)"
+  }
+ ]
+}

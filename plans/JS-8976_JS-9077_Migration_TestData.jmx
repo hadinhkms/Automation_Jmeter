@@ -148,7 +148,11 @@ if (!gt) {
 if (!gt) { SampleResult.setSuccessful(false); SampleResult.setResponseMessage('Thiếu guest token (-JguestToken / QC_GUEST_TOKEN / qc-guest-token.local)'); SampleResult.setStopTest(true); return }
 props.put('td_guestToken', gt)
 
-def cfg = new JsonSlurper().parse(new File(tdDir, 'scenarios.json'), 'UTF-8')
+// -Jscenarios=&lt;file&gt;: chạy theo danh sách case khác (đường dẫn tuyệt đối hoặc tên file trong js8976_testdata), mặc định scenarios.json
+def scenName = props.getProperty('scenarios') ?: 'scenarios.json'
+def scenFile = new File(scenName).isAbsolute() ? new File(scenName) : new File(tdDir, scenName)
+def cfg = new JsonSlurper().parse(scenFile, 'UTF-8')
+props.put('td_scenFile', scenFile.name)
 def users = cfg.users.collect { u -&gt;
   def m = new LinkedHashMap(u)
   m.email = (u.email ?: []).collect { it as List }

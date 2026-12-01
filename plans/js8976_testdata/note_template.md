@@ -21,7 +21,7 @@ Trước khi chạy thật: secret JWT của 3 service phải trùng `JWT_SECRET
 | 3 | service-mail (unsubscribe) | `service-mail-…` | container PHP có shell | `php public/cli.php migrate_email_unsubscribe_to_notification dryRun {{B_UNSUB}} 0` | `php public/cli.php migrate_email_unsubscribe_to_notification run {{B_UNSUB}} 0` | {{EXP_UNSUB}} row hợp lệ (+ mã viết thường tùy Q4; object_id lỗi không tạo dữ liệu) |
 | 4 | service-seeker (Job Alert) | `service-seeker-…` (QA chưa vào xem tên pod) | container PHP có shell | `php public/cli.php seeker_job_alert_migrate migrate --dry-run` | `php public/cli.php seeker_job_alert_migrate migrate` | web {{JA_WEB}} row, app {{JA_APP_SEL}} row (người khác đang chờ lúc tạo: web {{JA_OTHERS_WEB}}, app {{JA_OTHERS_APP}}) |
 
-- Tham số `[start_id] [limit]`: limit 0 = chạy hết, không truyền = chỉ 200 row. Script chỉ xử lý id > start_id.
+- Tham số `[start_id] [limit]`: không truyền limit (hoặc limit 0) = chạy hết. Script chỉ xử lý id > start_id.
 - Chạy push trước, email sau (case thứ tự ngược JS-8976 F07), unsubscribe, cuối cùng Job Alert (service-seeker).
 - Lệnh Job Alert **không có start_id**: xử lý mọi row `is_migrated = 0` trên QC (lúc tạo dữ liệu, của người khác: web {{JA_OTHERS_WEB}}, app {{JA_OTHERS_APP}}). Cần service-notification có API `check-bulk` cho FB034/FB035 và `JWT_SECRET_KEY` của service-seeker trùng service-notification. **Không chạy `seeker_job_alert_migrate rollback` trên QC**: lệnh xóa toàn bộ bảng `seeker_job_alert` dùng chung. Script unsubscribe không đánh dấu row đã chạy: luôn truyền start_id.
 - Kiểm tra file có trong container: `ls app/tasks | grep -i Migrate` (PHP), `ls communication_migrate.js` (node).
