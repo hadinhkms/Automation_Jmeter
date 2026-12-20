@@ -7,10 +7,11 @@ import { ComponentHeader } from './ComponentHeader'
 import { CSVDataSetEditor, HTTPCookieManagerEditor, HTTPHeaderManagerEditor } from './ConfigEditors'
 import { DebugSamplerEditor, HTTPRequestDefaultsEditor, HTTPRequestEditor, TestPlanEditor, ThreadGroupEditor, UserDefinedVariablesEditor } from './CoreEditors'
 import { AggregateReportEditor, SummaryReportEditor, ViewResultsTreeEditor } from './ListenerEditors'
-import { ConstantTimerEditor, IfControllerEditor, LoopControllerEditor, TransactionControllerEditor } from './LogicEditors'
+import { ConstantTimerEditor, IfControllerEditor, LoopControllerEditor, TransactionControllerEditor, WhileControllerEditor } from './LogicEditors'
 import { JSONExtractorEditor, JSR223Editor, RegexExtractorEditor, ResponseAssertionEditor } from './ProcessorEditors'
+import { JSONPathAssertionEditor } from './JSONPathAssertionEditor'
 import { ConcurrencyThreadGroupEditor, SteppingThreadGroupEditor, UltimateThreadGroupEditor } from './ThreadEditors'
-import { BackendListenerEditor, GraphQLSamplerEditor, WebSocketCloseSamplerEditor, WebSocketOpenSamplerEditor, WebSocketSingleReadSamplerEditor, WebSocketSingleWriteSamplerEditor } from './ProtocolEditors'
+import { BackendListenerEditor, GRPCSamplerEditor, GraphQLSamplerEditor, TCPSamplerEditor, WebSocketCloseSamplerEditor, WebSocketOpenSamplerEditor, WebSocketSingleReadSamplerEditor, WebSocketSingleWriteSamplerEditor } from './ProtocolEditors'
 
 function UnsupportedComponentEditor({
   node,
@@ -86,6 +87,8 @@ export function ComponentEditorRouter({
       case 'WebSocketSingleWriteSampler': return <WebSocketSingleWriteSamplerEditor key={node.id} {...props} />
       case 'WebSocketSingleReadSampler': return <WebSocketSingleReadSamplerEditor key={node.id} {...props} />
       case 'WebSocketCloseSampler': return <WebSocketCloseSamplerEditor key={node.id} {...props} />
+      case 'GRPCSampler': return <GRPCSamplerEditor key={node.id} {...props} />
+      case 'TCPSampler': return <TCPSamplerEditor key={node.id} {...props} />
       case 'HTTPRequestDefaults': return <HTTPRequestDefaultsEditor {...props} />
       case 'DebugSampler': return <DebugSamplerEditor key={node.id} {...props} />
       case 'HTTPHeaderManager': return <HTTPHeaderManagerEditor {...props} />
@@ -94,12 +97,15 @@ export function ComponentEditorRouter({
       case 'TransactionController': return <TransactionControllerEditor {...props} />
       case 'IfController': return <IfControllerEditor {...props} />
       case 'LoopController': return <LoopControllerEditor {...props} />
+      case 'WhileController': return <WhileControllerEditor {...props} />
+      case 'SimpleController':
       case 'ModuleController':
       case 'TestFragmentController': return <div className="editor-empty-state">No specific configuration required for this controller container.</div>
       case 'ConstantTimer': return <ConstantTimerEditor {...props} />
       case 'JSONExtractor': return <JSONExtractorEditor {...props} />
       case 'RegexExtractor': return <RegexExtractorEditor {...props} />
       case 'ResponseAssertion': return <ResponseAssertionEditor {...props} />
+      case 'JSONPathAssertion': return <JSONPathAssertionEditor {...props} />
       case 'JSR223Sampler':
       case 'JSR223PreProcessor':
       case 'JSR223PostProcessor':

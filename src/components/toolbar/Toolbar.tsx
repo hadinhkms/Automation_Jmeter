@@ -4,6 +4,7 @@ import {
   Copy,
   Download,
   FileCode2,
+  FileJson,
   FilePlus2,
   FolderArchive,
   FolderOpen,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react'
 import type { AppCommands } from '../menu/MenuBar'
 import { useJMeterStore } from '../../store/jmeterStore'
+import { EnvironmentSwitcher } from './EnvironmentSwitcher'
 import { ToolButton, ToolbarRightActions } from './ToolbarControls'
 
 export function Toolbar({
@@ -45,53 +47,28 @@ export function Toolbar({
       <span className="toolbar-separator" aria-hidden="true" />
 
       <div className="toolbar-group" role="group" aria-label="Workbench tools">
-        <ToolButton
-          title="Enterprise Template Gallery"
-          action={commands.openTemplateGallery}
-          active={activeModal === 'templates'}
-        >
+        <ToolButton title="Enterprise Template Gallery" action={commands.openTemplateGallery} active={activeModal === 'templates'}>
           <Sparkles size={16} className="toolbar-icon-amber" />
         </ToolButton>
-        <ToolButton
-          title="Visual Workload Curve & VUs Ramp-Up"
-          action={commands.openWorkloadGraph}
-          active={activeModal === 'workload'}
-        >
+        <ToolButton title="Visual Workload Curve & VUs Ramp-Up" action={commands.openWorkloadGraph} active={activeModal === 'workload'}>
           <Activity size={16} className="toolbar-icon-info" />
         </ToolButton>
-        <ToolButton
-          title="SLA Quality Gates & Alerting"
-          action={commands.openSlaSettings}
-          active={activeModal === 'sla'}
-        >
+        <ToolButton title="SLA Quality Gates & Alerting" action={commands.openSlaSettings} active={activeModal === 'sla'}>
           <ShieldCheck size={16} className="toolbar-icon-success" />
         </ToolButton>
-        <ToolButton
-          title="Git Version Control & Visual Diff"
-          action={commands.openGitManager}
-          active={activeModal === 'git'}
-        >
+        <ToolButton title="Git Version Control & Visual Diff" action={commands.openGitManager} active={activeModal === 'git'}>
           <GitBranch size={16} className="toolbar-icon-purple" />
         </ToolButton>
-        <ToolButton
-          title="Import from cURL… (Tools -> Import from cURL)"
-          action={commands.importCurl}
-          active={activeModal === 'curl'}
-        >
+        <ToolButton title="Import from cURL… (Tools -> Import from cURL)" action={commands.importCurl} active={activeModal === 'curl'}>
           <FileCode2 size={16} />
         </ToolButton>
-        <ToolButton
-          title="Project File Manager (upload CSV, attachments, files)"
-          action={commands.openAssetManager}
-          active={activeModal === 'assets'}
-        >
+        <ToolButton title="Import Postman Collection… (Tools -> Import Postman Collection)" action={commands.importPostman} active={activeModal === 'postman'}>
+          <FileJson size={16} className="toolbar-icon-amber" />
+        </ToolButton>
+        <ToolButton title="Project File Manager (upload CSV, attachments, files)" action={commands.openAssetManager} active={activeModal === 'assets'}>
           <FolderArchive size={16} />
         </ToolButton>
-        <ToolButton
-          title="Browser & Network API Recorder… (Tools -> Browser Recorder)"
-          action={commands.openBrowserRecorder}
-          active={activeModal === 'recorder'}
-        >
+        <ToolButton title="Browser & Network API Recorder… (Tools -> Browser Recorder)" action={commands.openBrowserRecorder} active={activeModal === 'recorder'}>
           <Radio size={16} className="toolbar-icon-accent" />
         </ToolButton>
       </div>
@@ -104,6 +81,8 @@ export function Toolbar({
         <ToolButton title="Paste into selected node" action={commands.paste} disabled={disabled.paste}><Clipboard size={16} /></ToolButton>
       </div>
 
+      <span className="toolbar-separator" aria-hidden="true" />
+      <EnvironmentSwitcher />
       <span className="toolbar-separator" aria-hidden="true" />
 
       <div className="toolbar-run-group" role="group" aria-label="Run execution">

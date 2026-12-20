@@ -48,16 +48,29 @@ export const typeToElement: Record<Exclude<JMeterComponentType, 'UnsupportedComp
     guiclass: 'eu.luminis.jmeter.wssampler.CloseWebSocketSamplerGui',
     testclass: 'eu.luminis.jmeter.wssampler.CloseWebSocketSampler',
   },
+  GRPCSampler: {
+    tag: 'vn.zalopay.benchmark.GRPCSampler',
+    guiclass: 'vn.zalopay.benchmark.GRPCSamplerGui',
+    testclass: 'vn.zalopay.benchmark.GRPCSampler',
+  },
+  TCPSampler: {
+    tag: 'TCPSampler',
+    guiclass: 'TCPSamplerGui',
+    testclass: 'TCPSampler',
+  },
   HTTPHeaderManager: { tag: 'HeaderManager', guiclass: 'HeaderPanel', testclass: 'HeaderManager' },
   HTTPCookieManager: { tag: 'CookieManager', guiclass: 'CookiePanel', testclass: 'CookieManager' },
   CSVDataSet: { tag: 'CSVDataSet', guiclass: 'TestBeanGUI', testclass: 'CSVDataSet' },
+  SimpleController: { tag: 'GenericController', guiclass: 'LogicControllerGui', testclass: 'GenericController' },
   TransactionController: { tag: 'TransactionController', guiclass: 'TransactionControllerGui', testclass: 'TransactionController' },
   IfController: { tag: 'IfController', guiclass: 'IfControllerPanel', testclass: 'IfController' },
   LoopController: { tag: 'LoopController', guiclass: 'LoopControlPanel', testclass: 'LoopController' },
+  WhileController: { tag: 'WhileController', guiclass: 'WhileControllerGui', testclass: 'WhileController' },
   ConstantTimer: { tag: 'ConstantTimer', guiclass: 'ConstantTimerGui', testclass: 'ConstantTimer' },
   JSONExtractor: { tag: 'JSONPostProcessor', guiclass: 'JSONPostProcessorGui', testclass: 'JSONPostProcessor' },
   RegexExtractor: { tag: 'RegexExtractor', guiclass: 'RegexExtractorGui', testclass: 'RegexExtractor' },
   ResponseAssertion: { tag: 'ResponseAssertion', guiclass: 'AssertionGui', testclass: 'ResponseAssertion' },
+  JSONPathAssertion: { tag: 'JSONPathAssertion', guiclass: 'JSONPathAssertionGui', testclass: 'JSONPathAssertion' },
   DebugSampler: { tag: 'DebugSampler', guiclass: 'TestBeanGUI', testclass: 'DebugSampler' },
   JSR223Sampler: { tag: 'JSR223Sampler', guiclass: 'TestBeanGUI', testclass: 'JSR223Sampler' },
   JSR223PreProcessor: { tag: 'JSR223PreProcessor', guiclass: 'TestBeanGUI', testclass: 'JSR223PreProcessor' },
@@ -89,12 +102,15 @@ export function mapElementToType(element: Element): JMeterComponentType {
     return 'HTTPRequest'
   }
   if (tag.includes('ConcurrencyThreadGroup') || gui.includes('ConcurrencyThreadGroup')) return 'ConcurrencyThreadGroup'
+  if (tag === 'SetupThreadGroup' || tag === 'PostThreadGroup' || gui.includes('SetupThreadGroup') || test.includes('SetupThreadGroup')) return 'ThreadGroup'
   if (tag.includes('SteppingThreadGroup') || gui.includes('SteppingThreadGroup')) return 'SteppingThreadGroup'
   if (tag.includes('UltimateThreadGroup') || gui.includes('UltimateThreadGroup')) return 'UltimateThreadGroup'
   if (tag.includes('OpenWebSocketSampler') || gui.includes('OpenWebSocketSampler')) return 'WebSocketOpenSampler'
   if (tag.includes('SingleWriteWebSocketSampler') || gui.includes('SingleWriteWebSocketSampler')) return 'WebSocketSingleWriteSampler'
   if (tag.includes('SingleReadWebSocketSampler') || gui.includes('SingleReadWebSocketSampler')) return 'WebSocketSingleReadSampler'
   if (tag.includes('CloseWebSocketSampler') || gui.includes('CloseWebSocketSampler')) return 'WebSocketCloseSampler'
+  if (tag.includes('GRPCSampler') || gui.includes('GRPCSampler') || test.includes('GRPCSampler')) return 'GRPCSampler'
+  if (tag === 'TCPSampler' || gui.includes('TCPSampler') || test === 'TCPSampler') return 'TCPSampler'
   if (tag === 'BackendListener' || gui.includes('BackendListener') || test.includes('BackendListener')) return 'BackendListener'
 
   const entry = (Object.entries(typeToElement) as Array<[Exclude<JMeterComponentType, 'UnsupportedComponent'>, ElementMapping]>).find(

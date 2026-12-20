@@ -27,11 +27,13 @@ export const componentGroups = {
     'RegexExtractor',
     'JSR223PostProcessor',
   ],
-  'Assertions': ['ResponseAssertion', 'JSR223Assertion'],
+  'Assertions': ['ResponseAssertion', 'JSONPathAssertion', 'JSR223Assertion'],
   'Logic Controller': [
+    'SimpleController',
     'TransactionController',
     'IfController',
     'LoopController',
+    'WhileController',
     'ModuleController',
     'TestFragmentController',
   ],
@@ -42,6 +44,8 @@ export const componentGroups = {
     'WebSocketSingleWriteSampler',
     'WebSocketSingleReadSampler',
     'WebSocketCloseSampler',
+    'GRPCSampler',
+    'TCPSampler',
     'JSR223Sampler',
     'DebugSampler',
   ],
@@ -61,12 +65,16 @@ const samplerTypes = new Set<JMeterComponentType>([
   'WebSocketSingleWriteSampler',
   'WebSocketSingleReadSampler',
   'WebSocketCloseSampler',
+  'GRPCSampler',
+  'TCPSampler',
   'JSR223Sampler',
   'DebugSampler',
 ])
 const controllerTypes = new Set<JMeterComponentType>([
   'IfController',
   'LoopController',
+  'WhileController',
+  'SimpleController',
   'TransactionController',
   'ModuleController',
   'TestFragmentController',
@@ -87,6 +95,7 @@ const processorTypes = new Set<JMeterComponentType>([
 ])
 const assertionTypes = new Set<JMeterComponentType>([
   'ResponseAssertion',
+  'JSONPathAssertion',
   'JSR223Assertion',
 ])
 const listenerTypes = new Set<JMeterComponentType>([

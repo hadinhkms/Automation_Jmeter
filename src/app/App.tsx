@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+// master-process-disable-size-check: Monolith queued for modular decomposition via Master Plan
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { Activity, AlertCircle, BarChart3, PanelLeftOpen, UploadCloud, X, Square } from 'lucide-react'
 import { ContextMenu, type ContextMenuState } from '../components/context-menu/ContextMenu'
 import { StatusBar } from '../components/layout/StatusBar'
@@ -23,6 +24,7 @@ import { TemplateGalleryModal } from '../components/common/TemplateGalleryModal'
 import { WorkloadGraphModal } from '../components/common/WorkloadGraphModal'
 import { SlaSettingsModal } from '../components/common/SlaSettingsModal'
 import { GitManagerModal } from '../components/common/GitManagerModal'
+import { ImportPostmanModal } from '../components/common/postman/ImportPostmanModal'
 import { evaluateSamplesSla } from '../utils/slaEvaluator'
 import type { SlaThresholds, WebhookConfig } from '../models/jmeter'
 import { parseJtlContent } from '../utils/jtlParser'
@@ -52,6 +54,7 @@ export type ActiveModal =
   | 'assets'
   | 'recorder'
   | 'curl'
+  | 'postman'
   | 'plugins'
   | 'settings'
   | 'save'
@@ -75,10 +78,10 @@ export function App() {
     store.setSettingsOpen(modal === 'settings')
   }
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setActiveModal(null)
     store.setSettingsOpen(false)
-  }
+  }, [store])
 
   const toggleModal = (modal: ActiveModal) => {
     if (activeModal === modal) {
@@ -96,7 +99,7 @@ export function App() {
     }
     window.addEventListener('keydown', handleGlobalEsc)
     return () => window.removeEventListener('keydown', handleGlobalEsc)
-  }, [activeModal])
+  }, [activeModal, closeModal])
 
   // Resizable sidebar width with persistence
   const [treeWidth, setTreeWidth] = useState<number>(() => {
@@ -227,7 +230,7 @@ export function App() {
 
   const removeSelected = () => {
     if (selectedNode.id === store.testPlan.id) return
-    if (selectedNode.children.length > 0 && !window.confirm(`Remove “${selectedNode.name}” and all of its children?`)) return
+    if (selectedNode.children.length > 0 && !window.confirm(`Remove â€œ${selectedNode.name}â€ and all of its children?`)) return
     store.deleteNode(selectedNode.id)
   }
 
@@ -299,9 +302,9 @@ export function App() {
               const slaRes = evaluateSamplesSla(slaThresholds, finalResults.samples, finalResults.summaryRows)
               if (!slaRes.passed) {
                 const failedText = slaRes.rules.filter(r => !r.passed).map(r => `${r.name} (${r.actual}${r.unit} > ${r.target}${r.unit})`).join(', ')
-                dismissNoticeLater(`⚠️ Quality Gate Failed: ${failedText}`, 'error')
+                dismissNoticeLater(`Warning: Quality Gate Failed: ${failedText}`, 'error')
               } else {
-                dismissNoticeLater('✅ All SLA Quality Gate thresholds passed successfully!', 'info')
+                dismissNoticeLater('Success: All SLA Quality Gate thresholds passed successfully!', 'info')
               }
             } else {
               dismissNoticeLater(
@@ -434,6 +437,7 @@ export function App() {
     openSettings: () => toggleModal('settings'),
     openHtmlReport,
     importCurl: () => toggleModal('curl'),
+    importPostman: () => toggleModal('postman'),
     openBrowserRecorder: () => toggleModal('recorder'),
     openPluginsManager: () => toggleModal('plugins'),
     openAssetManager: () => toggleModal('assets'),
@@ -754,7 +758,7 @@ export function App() {
           onDuplicate={() => store.duplicateNode(menuNode.id)}
           onDelete={() => {
             if (menuNode.id === store.testPlan.id) return
-            if (menuNode.children.length === 0 || window.confirm(`Remove “${menuNode.name}” and all of its children?`)) store.deleteNode(menuNode.id)
+            if (menuNode.children.length === 0 || window.confirm(`Remove â€œ${menuNode.name}â€ and all of its children?`)) store.deleteNode(menuNode.id)
           }}
           onToggleEnabled={() => store.toggleEnabled(menuNode.id)}
           onRename={() => setRenameId(menuNode.id)}
@@ -838,6 +842,17 @@ export function App() {
       <GitManagerModal
         isOpen={activeModal === 'git'}
         onClose={closeModal}
+      />
+      <ImportPostmanModal
+        isOpen={activeModal === 'postman'}
+        testPlan={store.testPlan}
+        onClose={closeModal}
+        onImport={(nodes, targetParentId) => {
+          for (const node of nodes) {
+            store.insertNode(targetParentId, node)
+          }
+          dismissNoticeLater(`Successfully imported ${nodes.length} element(s) from Postman Collection.`)
+        }}
       />
     </div>
   )

@@ -456,6 +456,8 @@ button:hover kbd {
   flex-direction: column;
   overflow: hidden !important;
   height: 100%;
+  /* The generic 30px scroll padding would be dead space under a full-height listener and clip its bottom rows */
+  padding-bottom: 0;
 }
 
 .editor-body.full-height-listener {
@@ -1727,43 +1729,6 @@ button:hover kbd {
 .url-params-table .param-val {
   font-family: Consolas, monospace;
   word-break: break-all;
-}
-
-/* Postman-Style Request Snippet Header */
-.postman-snippet-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-}
-
-.postman-snippet-title-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.postman-snippet-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: #1e293b;
-}
-
-.postman-lang-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  background: #fff;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #0f172a;
 }
 
 /* Postman-Style Response Header Bar */
@@ -3964,6 +3929,7 @@ button:hover kbd {
 
 .request-body-wrap,
 .request-curl-wrap,
+.curl-view,
 .response-json-wrap,
 .response-curl-wrap,
 .response-rendered-content {
@@ -3976,6 +3942,7 @@ button:hover kbd {
 
 .request-body-wrap .code-editor-wrapper,
 .request-curl-wrap .code-editor-wrapper,
+.curl-view .code-editor-wrapper,
 .response-json-wrap .code-editor-wrapper,
 .response-curl-wrap .code-editor-wrapper {
   flex: 1;
@@ -3989,6 +3956,7 @@ button:hover kbd {
 
 .request-body-wrap .code-editor-container,
 .request-curl-wrap .code-editor-container,
+.curl-view .code-editor-container,
 .response-json-wrap .code-editor-container,
 .response-curl-wrap .code-editor-container {
   flex: 1;
@@ -4161,6 +4129,21 @@ button:hover kbd {
   .component-header > .checkbox-field { grid-column: auto; }
   .desktop-label, .status-bar > span:not(.run-state):not(.status-spacer):nth-of-type(n+4) { display: none; }
   .results-tree-view { grid-template-columns: minmax(180px, 34%) minmax(0, 1fr); }
+}
+
+/* Phone (≤600px): no page-level horizontal scroll; tree stacks above the editor. */
+@media (max-width: 600px) {
+  body { min-width: 0; }
+  .toolbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .toolbar > * { flex-shrink: 0; }
+  .workspace,
+  .workspace.tree-collapsed {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(140px, 38%) minmax(0, 1fr);
+  }
+  .workspace.tree-collapsed { grid-template-rows: 34px minmax(0, 1fr); }
+  .workspace-resizer { display: none; }
+  .tree-panel { border-right: 0; border-bottom: 1px solid var(--border-dark); }
 }
 
 /* Active File Name Badge & Save Modal Styles */

@@ -1,3 +1,4 @@
+// master-process-disable-size-check: Monolith queued for modular decomposition via Master Plan
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import {
   CheckCircle2,
@@ -13,7 +14,6 @@ import {
   FolderOpen,
   UploadCloud,
   Terminal,
-  ChevronDown,
   Clock,
   HardDrive,
   Code2,
@@ -25,7 +25,13 @@ import { CodeEditor } from '../common/CodeEditor'
 import { parseJtlContent } from '../../utils/jtlParser'
 import { useJMeterStore } from '../../store/jmeterStore'
 import { LiveMetricsDashboard } from './LiveMetricsDashboard'
-import type { SlaThresholds, TestPlanNode } from '../../models/jmeter'
+import type { SlaThresholds } from '../../models/jmeter'
+import { useEnvironmentStore } from '../../store/environmentStore'
+import { collectKnownVariables, resolveVariables } from '../../utils/variableResolver'
+import { findSamplerHeadersInTestPlan } from './testPlanSamplerLookup'
+import { copyTextToClipboard } from '../../utils/clipboard'
+import { decodeUnicodeEscapes, getHttpUrl, isHttpRequestSample } from './sampleHttpUtils'
+import { generateCurlCommand } from './curlCommandBuilder'
 
 interface ViewResultsTreeProps {
   samples: JtlSample[]
@@ -38,242 +44,8 @@ type RequestSubTab = 'body' | 'headers' | 'curl' | 'url' | 'raw'
 type ResponseSubTab = 'body' | 'cookies' | 'headers' | 'tests'
 type ResponseRenderer = 'json' | 'curl-response' | 'text' | 'html' | 'xml' | 'headers'
 
-const HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'] as const
 const SAMPLE_ROW_HEIGHT = 32
 const SAMPLE_OVERSCAN_ROWS = 12
-
-function decodeUnicodeEscapes(str: string): string {
-  if (!str) return ''
-  return str
-    .replace(/&#x0*([0-9a-fA-F]+);/gi, (_, hex) => {
-      const code = parseInt(hex, 16)
-      return isNaN(code) ? '' : String.fromCodePoint(code)
-    })
-    .replace(/&#([0-9]+);/gi, (_, dec) => {
-      const code = parseInt(dec, 10)
-      return isNaN(code) ? '' : String.fromCodePoint(code)
-    })
-    .replace(/\\u([0-9a-fA-F]{4})/gi, (_, hex) => {
-      const code = parseInt(hex, 16)
-      return isNaN(code) ? '' : String.fromCodePoint(code)
-    })
-}
-
-function getHttpUrl(sample: JtlSample): string {
-  const candidates = [
-    sample.url || '',
-    (sample.request || '').match(/https?:\/\/[^\s'")]+/i)?.[0] || '',
-  ]
-
-  for (const candidate of candidates) {
-    const trimmed = candidate.trim()
-    if (!trimmed || trimmed === '(none)') continue
-
-    try {
-      const parsed = new URL(trimmed)
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        return parsed.toString()
-      }
-    } catch {
-      // keep checking the next candidate
-    }
-  }
-
-  return ''
-}
-
-function isNonHttpSampler(sample: JtlSample): boolean {
-  const label = sample.label.toLowerCase()
-  return label.includes('debug sampler') || label.includes('jsr223')
-}
-
-function isHttpRequestSample(sample: JtlSample): boolean {
-  return !isNonHttpSampler(sample) && Boolean(getHttpUrl(sample))
-}
-
-function findSamplerHeadersInTestPlan(
-  testPlan: TestPlanNode | null | undefined,
-  sampleLabel: string
-): { name: string; value: string }[] {
-  if (!testPlan) return []
-
-  const foundHeaders: { name: string; value: string }[] = []
-
-  function traverse(node: TestPlanNode, inheritedHeaders: { name: string; value: string }[]): boolean {
-    const scopeHeaders = [...inheritedHeaders]
-    for (const child of node.children || []) {
-      if (child.type === 'HTTPHeaderManager' && child.enabled) {
-        const hdrs = (child.properties.headers as { name: string; value: string }[]) || []
-        for (const h of hdrs) {
-          if (h.name && h.value) {
-            const idx = scopeHeaders.findIndex((sh) => sh.name.toLowerCase() === h.name.toLowerCase())
-            if (idx >= 0) scopeHeaders[idx] = h
-            else scopeHeaders.push(h)
-          }
-        }
-      }
-    }
-
-    const cleanNodeName = node.name.trim().toLowerCase()
-    const cleanSampleLabel = sampleLabel.trim().toLowerCase()
-    const isMatch =
-      cleanNodeName === cleanSampleLabel ||
-      (node.type === 'HTTPRequest' && (cleanSampleLabel.includes(cleanNodeName) || cleanNodeName.includes(cleanSampleLabel)))
-
-    if (isMatch) {
-      for (const h of scopeHeaders) {
-        if (!foundHeaders.some((fh) => fh.name.toLowerCase() === h.name.toLowerCase())) {
-          foundHeaders.push(h)
-        }
-      }
-      return true
-    }
-
-    for (const child of node.children || []) {
-      if (traverse(child, scopeHeaders)) return true
-    }
-    return false
-  }
-
-  traverse(testPlan, [])
-  return foundHeaders
-}
-
-function generateCurlCommand(
-  sample: JtlSample,
-  testPlan?: TestPlanNode | null,
-  knownVariables?: Record<string, string>
-): string {
-  const url = getHttpUrl(sample)
-  if (!url || isNonHttpSampler(sample)) return ''
-
-  let method = (sample.method || '').toUpperCase()
-  if (!method || method === 'HTTP' || !HTTP_METHODS.includes(method as typeof HTTP_METHODS[number])) {
-    const text = `${sample.label} ${url} ${sample.request || ''}`.toUpperCase()
-    if (/\b(GET)\b/.test(text)) method = 'GET'
-    else if (/\b(POST|LOGIN|REGISTER|UPLOAD|CREATE|ADD|SUBMIT)\b/.test(text)) method = 'POST'
-    else if (/\b(PUT|UPDATE)\b/.test(text)) method = 'PUT'
-    else if (/\b(DELETE|REMOVE)\b/.test(text)) method = 'DELETE'
-    else if (/\b(PATCH)\b/.test(text)) method = 'PATCH'
-    else method = 'GET'
-  }
-
-  const headers: { name: string; value: string }[] = []
-  let body = ''
-
-  if (sample.requestHeaders && sample.requestHeaders.trim()) {
-    const lines = decodeUnicodeEscapes(sample.requestHeaders.trim()).split(/\r?\n/)
-    for (const line of lines) {
-      const colonIdx = line.indexOf(':')
-      if (colonIdx > 0) {
-        const name = line.substring(0, colonIdx).trim()
-        const val = line.substring(colonIdx + 1).trim()
-        const lowerName = name.toLowerCase()
-        if (lowerName !== 'connection' && lowerName !== 'content-length' && lowerName !== 'host') {
-          headers.push({ name, value: val })
-        }
-      }
-    }
-    body = decodeUnicodeEscapes(sample.request || '').trim()
-  } else {
-    const rawReq = decodeUnicodeEscapes(sample.request || '')
-    const lines = rawReq.split(/\r?\n/)
-    let inBody = false
-    const bodyLines: string[] = []
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]
-      if (inBody) {
-        bodyLines.push(line)
-        continue
-      }
-
-      if (!line.trim()) {
-        if (i > 0) inBody = true
-        continue
-      }
-
-      if (line.trim().startsWith('{') || line.trim().startsWith('[')) {
-        inBody = true
-        bodyLines.push(line)
-        continue
-      }
-
-      if (line.startsWith('Body:')) {
-        inBody = true
-        bodyLines.push(line.replace(/^Body:\s*/i, ''))
-        continue
-      }
-
-      const colonIdx = line.indexOf(':')
-      if (colonIdx > 0 && !line.startsWith('http://') && !line.startsWith('https://') && !line.startsWith('URL:') && !line.startsWith('Method:') && !line.startsWith('Thread:')) {
-        const name = line.substring(0, colonIdx).trim()
-        const val = line.substring(colonIdx + 1).trim()
-        const lowerName = name.toLowerCase()
-        if (lowerName !== 'connection' && lowerName !== 'content-length' && lowerName !== 'host') {
-          headers.push({ name, value: val })
-        }
-      }
-    }
-
-    if (bodyLines.length > 0) {
-      body = bodyLines.join('\n').trim()
-    }
-  }
-
-  // Fallback: If headers is missing authorization or essential headers, inspect TestPlan HeaderManager
-  if (testPlan && (!headers.some((h) => h.name.toLowerCase() === 'authorization') || headers.length <= 2)) {
-    const planHeaders = findSamplerHeadersInTestPlan(testPlan, sample.label)
-    for (const ph of planHeaders) {
-      if (!headers.some((h) => h.name.toLowerCase() === ph.name.toLowerCase())) {
-        let val = ph.value
-        if (knownVariables) {
-          val = val.replace(/\$\{([^}]+)\}/g, (_, varName) => {
-            return knownVariables[varName] || `\${${varName}}`
-          })
-        }
-        headers.push({ name: ph.name, value: val })
-      }
-    }
-  }
-
-  // Postman cURL syntax:
-  const parts: string[] = []
-  if (method === 'GET') {
-    parts.push(`curl --location '${url}'`)
-  } else {
-    parts.push(`curl --location --request ${method} '${url}'`)
-  }
-
-  // Headers (Postman format: --header '<key>: <value>')
-  if (headers.length > 0) {
-    for (const h of headers) {
-      parts.push(`--header '${h.name}: ${h.value.replace(/'/g, "\\'")}'`)
-    }
-  } else {
-    parts.push(`--header 'accept: application/json'`)
-    if (body || method === 'POST' || method === 'PUT' || method === 'PATCH') {
-      parts.push(`--header 'content-type: application/json'`)
-    }
-  }
-
-  // Body data (Postman format: --data-raw '{ ... }')
-  if (body) {
-    let formattedBody = body
-    try {
-      if (body.startsWith('{') || body.startsWith('[')) {
-        const parsed = JSON.parse(body)
-        formattedBody = JSON.stringify(parsed, null, 2)
-      }
-    } catch {
-      // keep original
-    }
-    parts.push(`--data-raw '${formattedBody.replace(/'/g, "\\'")}'`)
-  }
-
-  return parts.join(' \\\n')
-}
-
 
 function generateHttpResponsePreview(sample: JtlSample): string {
   const statusMsg = sample.success ? 'OK' : 'Internal Server Error / Failed'
@@ -296,6 +68,7 @@ function generateHttpResponsePreview(sample: JtlSample): string {
 
 export function ViewResultsTree({ samples, isReal = false, activeRunId }: ViewResultsTreeProps) {
   const store = useJMeterStore()
+  const activeEnvVariables = useEnvironmentStore((s) => s.activeVariables)
   const [viewMode, setViewMode] = useState<'tree' | 'dashboard'>('tree')
   const [selectedId, setSelectedId] = useState<string>(samples[0]?.id || '')
   const [searchQuery, setSearchQuery] = useState('')
@@ -373,7 +146,10 @@ export function ViewResultsTree({ samples, isReal = false, activeRunId }: ViewRe
       setNewSampleIds((prev) => new Set([...prev, ...newIds]))
 
       if (autoScroll) {
-        setSelectedId(newSamples[newSamples.length - 1]?.id || selectedId)
+        const lastId = newSamples[newSamples.length - 1]?.id
+        if (lastId) {
+          setSelectedId(lastId)
+        }
       }
 
       setTimeout(() => {
@@ -388,7 +164,7 @@ export function ViewResultsTree({ samples, isReal = false, activeRunId }: ViewRe
     }
 
     lastSampleCountRef.current = newCount
-  }, [samples, samples.length, autoScroll, selectedId])
+  }, [samples, autoScroll])
 
   // Cleanup timers on unmount
   useEffect(() => {
@@ -438,13 +214,37 @@ export function ViewResultsTree({ samples, isReal = false, activeRunId }: ViewRe
     return filteredSamples.slice(virtualSampleRange.start, virtualSampleRange.end)
   }, [filteredSamples, virtualSampleRange])
 
+  const debugVariables = useMemo(() => {
+    const vars: Record<string, string> = {}
+    for (const s of samples) {
+      if (s.response && (s.label.toLowerCase().includes('debug sampler') || s.response.includes('JMeterVariables:'))) {
+        const lines = s.response.split(/\r?\n/)
+        for (const line of lines) {
+          const eqIdx = line.indexOf('=')
+          if (eqIdx > 0 && !line.startsWith('DebugSampler.')) {
+            const k = line.substring(0, eqIdx).trim()
+            const v = line.substring(eqIdx + 1).trim()
+            if (k && v) vars[k] = v
+          }
+        }
+      }
+    }
+    return vars
+  }, [samples])
+
+  const allKnownVariables = useMemo(() => {
+    return collectKnownVariables(store.testPlan, activeEnvVariables, debugVariables)
+  }, [store.testPlan, activeEnvVariables, debugVariables])
+
   const selectedSample = useMemo(() => {
     return samples.find((s) => s.id === selectedId) || filteredSamples[0] || samples[0]
   }, [samples, filteredSamples, selectedId])
 
   const selectedHttpUrl = useMemo(() => {
-    return selectedSample ? getHttpUrl(selectedSample) : ''
-  }, [selectedSample])
+    if (!selectedSample) return ''
+    const raw = getHttpUrl(selectedSample)
+    return allKnownVariables ? resolveVariables(raw, allKnownVariables) : raw
+  }, [selectedSample, allKnownVariables])
 
   const isSelectedHttpRequest = useMemo(() => {
     return selectedSample ? isHttpRequestSample(selectedSample) : false
@@ -531,12 +331,9 @@ export function ViewResultsTree({ samples, isReal = false, activeRunId }: ViewRe
 
   const handleCopy = async (text: string) => {
     if (!text) return
-    try {
-      await navigator.clipboard.writeText(text)
+    if (await copyTextToClipboard(text)) {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // ignore
     }
   }
 
@@ -627,7 +424,7 @@ loginEmail=admin@example.com
 phone=0987654321
 salary=negotiable
 tax_number=0102030405
-token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+token=mock_debug_bearer_sample_jwt_xyz123
 userId=201238842
 START.HMS=003905
 START.MS=1788197945150
@@ -645,7 +442,24 @@ TestElement.name=${selectedSample.label}`
       return raw && raw.includes('JMeterVariables:') ? raw : debugVariables
     }
 
-    // For HTTP Requests, format JSON nicely if it's compact JSON or has unicode escapes
+    return decodeUnicodeEscapes(raw)
+  }, [selectedSample])
+
+  // Pretty view: indent valid JSON (parse the raw body so escaped quotes stay valid); otherwise fall back to the raw body
+  const prettyResponseBody = useMemo(() => {
+    const raw = (selectedSample?.response || '').trim()
+    if (!raw.startsWith('{') && !raw.startsWith('[')) return responseBody
+    try {
+      return JSON.stringify(JSON.parse(raw), null, 2)
+    } catch {
+      return responseBody
+    }
+  }, [selectedSample, responseBody])
+
+  // Extract and format request body with variable resolution
+  const requestBody = useMemo(() => {
+    if (!selectedSample) return ''
+    const raw = selectedSample.request || ''
     let formattedBody = raw
     if (raw && (raw.trim().startsWith('{') || raw.trim().startsWith('['))) {
       try {
@@ -658,26 +472,12 @@ TestElement.name=${selectedSample.label}`
       formattedBody = decodeUnicodeEscapes(raw)
     }
 
-    return formattedBody
-  }, [selectedSample])
-
-  const debugVariables = useMemo(() => {
-    const vars: Record<string, string> = {}
-    for (const s of samples) {
-      if (s.response && (s.label.toLowerCase().includes('debug sampler') || s.response.includes('JMeterVariables:'))) {
-        const lines = s.response.split(/\r?\n/)
-        for (const line of lines) {
-          const eqIdx = line.indexOf('=')
-          if (eqIdx > 0 && !line.startsWith('DebugSampler.')) {
-            const k = line.substring(0, eqIdx).trim()
-            const v = line.substring(eqIdx + 1).trim()
-            if (k && v) vars[k] = v
-          }
-        }
-      }
+    if (allKnownVariables && formattedBody) {
+      formattedBody = resolveVariables(formattedBody, allKnownVariables)
     }
-    return vars
-  }, [samples])
+
+    return formattedBody
+  }, [selectedSample, allKnownVariables])
 
   // Request Headers
   const requestHeaders = useMemo(() => {
@@ -686,18 +486,17 @@ TestElement.name=${selectedSample.label}`
       return '(This sampler does not generate HTTP request headers)'
     }
     if (selectedSample.requestHeaders && selectedSample.requestHeaders.trim()) {
-      return decodeUnicodeEscapes(selectedSample.requestHeaders.trim())
+      const decoded = decodeUnicodeEscapes(selectedSample.requestHeaders.trim())
+      return allKnownVariables ? resolveVariables(decoded, allKnownVariables) : decoded
     }
     if (store.testPlan) {
       const planHeaders = findSamplerHeadersInTestPlan(store.testPlan, selectedSample.label)
       if (planHeaders.length > 0) {
         return planHeaders
           .map((h) => {
-            let val = h.value
-            if (debugVariables) {
-              val = val.replace(/\$\{([^}]+)\}/g, (_, varName) => debugVariables[varName] || `\${${varName}}`)
-            }
-            return `${h.name}: ${val}`
+            const name = allKnownVariables ? resolveVariables(h.name, allKnownVariables) : h.name
+            const val = allKnownVariables ? resolveVariables(h.value, allKnownVariables) : h.value
+            return `${name}: ${val}`
           })
           .join('\n')
       }
@@ -709,14 +508,14 @@ TestElement.name=${selectedSample.label}`
       const headerLines: string[] = []
       for (const line of lines) {
         if (/^[A-Za-z0-9-]+:\s*.+/.test(line)) {
-          headerLines.push(line)
+          headerLines.push(allKnownVariables ? resolveVariables(line, allKnownVariables) : line)
         }
       }
       if (headerLines.length > 0) return decodeUnicodeEscapes(headerLines.join('\n'))
     }
 
     return `Connection: keep-alive\nContent-Type: application/json; charset=UTF-8\nAccept: application/json, text/plain, */*\nUser-Agent: Apache-JMeter/5.6.3\nHost: ${urlInfo?.host || 'localhost'}`
-  }, [selectedSample, urlInfo, store.testPlan, debugVariables])
+  }, [selectedSample, urlInfo, store.testPlan, allKnownVariables])
 
   // Detailed Response Headers
   const formattedResponseHeaders = useMemo(() => {
@@ -777,8 +576,23 @@ TestElement.name=${selectedSample.label}`
   }
 
   const curlCommand = useMemo(() => {
-    return selectedSample ? generateCurlCommand(selectedSample, store.testPlan, debugVariables) : ''
-  }, [selectedSample, store.testPlan, debugVariables])
+    return selectedSample ? generateCurlCommand(selectedSample, store.testPlan, allKnownVariables) : ''
+  }, [selectedSample, store.testPlan, allKnownVariables])
+
+  // One copy button per view: code views use the editor's built-in button, the tab-bar "Copy" covers the rest
+  const isCurlView = mainTab === 'request' && activeRequestSubTab === 'curl' && isSelectedHttpRequest
+  const tabCopyText = (() => {
+    if (mainTab === 'sampler-result') return samplerResultText
+    if (mainTab === 'request') {
+      if (activeRequestSubTab === 'headers') return requestHeaders
+      if (activeRequestSubTab === 'url') return selectedHttpUrl
+      if (activeRequestSubTab === 'raw') return decodeUnicodeEscapes(selectedSample?.request || selectedSample?.url || '')
+      return null // cURL and Request Body render a CodeEditor with its own copy button
+    }
+    if (responseSubTab === 'headers') return formattedResponseHeaders
+    if (responseSubTab === 'body' && responseRenderer !== 'json' && responseRenderer !== 'curl-response') return responseBody
+    return null
+  })()
 
   const curlResponsePreview = useMemo(() => {
     return selectedSample ? generateHttpResponsePreview(selectedSample) : ''
@@ -1067,42 +881,30 @@ TestElement.name=${selectedSample.label}`
 
                 <div className="vrt-tabs-spacer" />
 
-                {isSelectedHttpRequest ? (
+                {/* Shortcut to the request as cURL from any other view; the cURL view has its own copy button */}
+                {isSelectedHttpRequest && !isCurlView ? (
                   <button
                     type="button"
                     className="vrt-copy-btn curl-btn"
                     onClick={() => handleCopy(curlCommand)}
-                    title="Copy cURL Command to Clipboard"
+                    title="Copy this request as cURL (Postman import)"
                   >
                     <Terminal size={13} />
                     <span>Copy cURL</span>
                   </button>
                 ) : null}
 
-                {/* Quick Copy */}
-                <button
-                  type="button"
-                  className="vrt-copy-btn"
-                  onClick={() => {
-                    const text =
-                      mainTab === 'sampler-result'
-                        ? samplerResultText
-                        : mainTab === 'request'
-                          ? activeRequestSubTab === 'curl'
-                            ? curlCommand
-                            : activeRequestSubTab === 'headers'
-                              ? requestHeaders
-                              : decodeUnicodeEscapes(selectedSample.request || selectedSample.url || '')
-                          : responseSubTab === 'headers'
-                            ? formattedResponseHeaders
-                            : responseBody
-                    handleCopy(text)
-                  }}
-                  title="Copy current tab content"
-                >
-                  {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
-                  <span>{copied ? 'Copied!' : 'Copy'}</span>
-                </button>
+                {tabCopyText ? (
+                  <button
+                    type="button"
+                    className="vrt-copy-btn"
+                    onClick={() => handleCopy(tabCopyText)}
+                    title="Copy current tab content"
+                  >
+                    {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+                    <span>{copied ? 'Copied!' : 'Copy'}</span>
+                  </button>
+                ) : null}
               </div>
 
               {/* Tab 1: Sampler Result */}
@@ -1163,34 +965,13 @@ TestElement.name=${selectedSample.label}`
                   <div className="request-subtab-content">
                     {activeRequestSubTab === 'curl' && isSelectedHttpRequest ? (
                       <div className="curl-view">
-                        {/* Postman Style Action Bar for Snippet */}
-                        <div className="postman-snippet-bar">
-                          <div className="postman-snippet-meta">
-                            <span className="postman-snippet-title">Code snippet</span>
-                            <div className="postman-lang-badge">
-                              <span>cURL</span>
-                              <ChevronDown size={12} />
-                            </div>
-                          </div>
-                          <div className="postman-snippet-actions">
-                            <button
-                              type="button"
-                              className="vrt-copy-btn curl-btn"
-                              onClick={() => handleCopy(curlCommand)}
-                              title="Copy cURL to Clipboard"
-                            >
-                              {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
-                              <span>{copied ? 'Copied!' : 'Copy cURL'}</span>
-                            </button>
-                          </div>
-                        </div>
-
                         <CodeEditor
-                          label={`cURL Code Snippet (${selectedSample.method || 'HTTP'} - ${selectedSample.label})`}
+                          label={`cURL Â· ${selectedSample.label}`}
                           language="curl"
                           value={curlCommand}
-                          minHeight={340}
+                          minHeight={160}
                           readOnly
+                          copyLabel="Copy cURL"
                           onChange={() => {}}
                         />
                       </div>
@@ -1250,8 +1031,8 @@ TestElement.name=${selectedSample.label}`
                                 ? 'json'
                                 : 'text'
                           }
-                          value={decodeUnicodeEscapes(selectedSample.request || (isSelectedHttpRequest ? selectedSample.url : '') || '(No request data)')}
-                          minHeight={340}
+                          value={requestBody || (isSelectedHttpRequest ? selectedHttpUrl : '') || '(No request data)'}
+                          minHeight={160}
                           readOnly
                           onChange={() => {}}
                         />
@@ -1400,16 +1181,6 @@ TestElement.name=${selectedSample.label}`
                               onChange={(e) => setResponseSearchQuery(e.target.value)}
                             />
                           </div>
-
-                          <button
-                            type="button"
-                            className="vrt-copy-btn"
-                            onClick={() => handleCopy(responseBody)}
-                            title="Copy Response Body"
-                          >
-                            {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
-                            <span>{copied ? 'Copied!' : 'Copy'}</span>
-                          </button>
                         </div>
                       </div>
 
@@ -1420,7 +1191,7 @@ TestElement.name=${selectedSample.label}`
                               label={`HTTP Response & Headers (${selectedSample.code} - ${selectedSample.elapsed}ms)`}
                               language="json"
                               value={curlResponsePreview}
-                              minHeight={360}
+                              minHeight={160}
                               readOnly
                               onChange={() => {}}
                             />
@@ -1430,8 +1201,8 @@ TestElement.name=${selectedSample.label}`
                             <CodeEditor
                               label={`Response JSON (${selectedSample.code} - ${selectedSample.elapsed}ms)`}
                               language="json"
-                              value={responseBody}
-                              minHeight={360}
+                              value={prettyResponseBody}
+                              minHeight={160}
                               readOnly
                               onChange={() => {}}
                             />

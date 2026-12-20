@@ -1,13 +1,5 @@
-import { useMemo } from 'react'
-import {
-  Activity,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Gauge,
-  XCircle,
-  Zap,
-} from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { BarChart3, CheckCircle2, LineChart, XCircle } from 'lucide-react'
 import type { JtlSample } from '../../../server/jmeterRunner'
 import type { SlaEvaluationResult, SlaThresholds } from '../../models/jmeter'
 import { evaluateSla } from '../../utils/slaEvaluator'
@@ -18,6 +10,9 @@ import {
   type LiveRunMetricsInput,
 } from '../../utils/liveMetricsStats'
 import { LiveMetricsCharts } from './LiveMetricsCharts'
+import { LiveMetricsKpiGrid } from './LiveMetricsKpiGrid'
+import { ResultsChart } from './charts/ResultsChart'
+import { type ChartMetricPoint, MAX_CHART_POINTS } from './charts/chartTypes'
 
 interface LiveMetricsDashboardProps {
   samples: JtlSample[]
@@ -34,6 +29,9 @@ export function LiveMetricsDashboard({
   slaThresholds,
   isRunning = false,
 }: LiveMetricsDashboardProps) {
+  const [viewMode, setViewMode] = useState<'kpi' | 'chart'>('kpi')
+  const [chartPoints, setChartPoints] = useState<ChartMetricPoint[]>([])
+
   const stats = useMemo(() => computeLiveStats(samples, runMetrics), [samples, runMetrics])
   const topSlowest = useMemo(() => computeTopSlowest(samples), [samples])
   const trendPoints = useMemo(() => computeTrendBuckets(samples), [samples])
@@ -52,13 +50,22 @@ export function LiveMetricsDashboard({
     })
   }, [slaThresholds, samples.length, stats])
 
-  const percentiles = [
-    { label: 'P50 (Median)', value: stats.p50, tone: 'info' },
-    { label: 'P90', value: stats.p90, tone: 'purple' },
-    { label: 'P95', value: stats.p95, tone: 'pink' },
-    { label: 'P99', value: stats.p99, tone: 'danger' },
-    { label: 'Max Peak', value: stats.max, tone: 'danger' },
-  ] as const
+  useEffect(() => {
+    if (!runMetrics && (!samples || samples.length === 0)) return
+    const pt: ChartMetricPoint = {
+      timestamp: Date.now(),
+      tps: runMetrics?.throughput || stats.throughput,
+      avgLatency: stats.avg,
+      p90Latency: stats.p90,
+      p95Latency: stats.p95,
+      errorRate: stats.errorRate,
+      activeThreads: runMetrics?.activeThreads || 0,
+    }
+    setChartPoints((prev) => {
+      const next = [...prev, pt]
+      return next.length > MAX_CHART_POINTS ? next.slice(next.length - MAX_CHART_POINTS) : next
+    })
+  }, [runMetrics, samples, stats])
 
   return (
     <div className="live-metrics-dashboard">
@@ -83,68 +90,42 @@ export function LiveMetricsDashboard({
         </div>
       ) : null}
 
-      <div className="metrics-kpi-grid">
-        <div className="metrics-kpi-card">
-          <div className="metrics-kpi-head">
-            <span>Total Requests</span>
-            <Activity size={16} className="toolbar-icon-info" />
-          </div>
-          <div className="metrics-kpi-value tone-info">{stats.total.toLocaleString()}</div>
-          <div className="metrics-kpi-meta">
-            {isRunning ? <><span className="metrics-live-dot" aria-hidden="true" /> Stream live executing</> : 'Completed samples'}
-          </div>
+      <div className="metrics-view-bar">
+        <div className="metrics-view-tabs" role="tablist" aria-label="Dashboard view mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'kpi'}
+            className={`metrics-view-tab ${viewMode === 'kpi' ? 'is-active' : ''}`}
+            onClick={() => setViewMode('kpi')}
+          >
+            <BarChart3 size={14} />
+            <span>KPI &amp; Summary</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'chart'}
+            className={`metrics-view-tab ${viewMode === 'chart' ? 'is-active' : ''}`}
+            onClick={() => setViewMode('chart')}
+          >
+            <LineChart size={14} />
+            <span>Grafana Canvas Charts</span>
+          </button>
         </div>
-
-        <div className="metrics-kpi-card">
-          <div className="metrics-kpi-head">
-            <span>Throughput (TPS)</span>
-            <Zap size={16} className="toolbar-icon-success" />
-          </div>
-          <div className="metrics-kpi-value tone-success">
-            {stats.throughput.toFixed(1)} <span className="metrics-kpi-unit">req/s</span>
-          </div>
-          <div className="metrics-kpi-meta tabular-num">Duration: {runMetrics?.durationSeconds || 0}s</div>
-        </div>
-
-        <div className="metrics-kpi-card">
-          <div className="metrics-kpi-head">
-            <span>Avg Latency</span>
-            <Clock size={16} className="toolbar-icon-amber" />
-          </div>
-          <div className="metrics-kpi-value tone-warning">
-            {stats.avg} <span className="metrics-kpi-unit">ms</span>
-          </div>
-          <div className="metrics-kpi-meta tabular-num">Min: {stats.min} ms | Max: {stats.max} ms</div>
-        </div>
-
-        <div className="metrics-kpi-card">
-          <div className="metrics-kpi-head">
-            <span>Error Rate</span>
-            <AlertTriangle size={16} className={stats.errorRate > 0 ? 'tool-button-danger' : 'toolbar-icon-success'} />
-          </div>
-          <div className={`metrics-kpi-value ${stats.errorRate > 0 ? 'tone-danger' : 'tone-success'}`}>
-            {stats.errorRate.toFixed(2)}%
-          </div>
-          <div className="metrics-kpi-meta tabular-num">{stats.errors} failed / {stats.total} total</div>
-        </div>
+        <div className="metrics-buffer-meta tabular-num">{chartPoints.length} points buffered</div>
       </div>
 
-      <div className="metrics-block">
-        <h4 className="metrics-block-title">
-          <Gauge size={16} className="toolbar-icon-purple" />
-          <span>Live Response Time Percentiles (SLA Indicators)</span>
-        </h4>
-        <div className="metrics-percentile-row">
-          {percentiles.map((item) => (
-            <div key={item.label} className="metrics-percentile-cell">
-              <div className="metrics-percentile-label">{item.label}</div>
-              <div className={`metrics-percentile-value tone-${item.tone}`}>{item.value} ms</div>
-            </div>
-          ))}
+      {viewMode === 'chart' ? (
+        <div className="metrics-canvas-wrap">
+          <ResultsChart points={chartPoints} />
         </div>
-      </div>
-
-      <LiveMetricsCharts stats={stats} trendPoints={trendPoints} topSlowest={topSlowest} />
+      ) : (
+        <>
+          <LiveMetricsKpiGrid stats={stats} runMetrics={runMetrics} isRunning={isRunning} />
+          <LiveMetricsCharts stats={stats} trendPoints={trendPoints} topSlowest={topSlowest} />
+        </>
+      )}
     </div>
   )
 }

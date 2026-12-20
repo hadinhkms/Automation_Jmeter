@@ -1,0 +1,13 @@
+{
+  "code": {
+    "excludedFolders": [
+      "fixtures",
+      "docs",
+      "runs",
+      "plans",
+      "apache-jmeter-5.6.3",
+      "dist",
+      "downloads"
+    ]
+  }
+}

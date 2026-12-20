@@ -1,26 +1,10 @@
 import { useRef, useState } from 'react'
 import { PanelLeftClose, Plus } from 'lucide-react'
-import type { TestPlanNode } from '../../models/jmeter'
 import { resolveTreeKeyAction } from '../../utils/treeKeyboard'
 import { TreeRow } from './TreeRow'
+import type { TreeProps } from './treeTypes'
 
-export interface TreeProps {
-  root: TestPlanNode
-  selectedId: string
-  expandedIds: Set<string>
-  renameId: string | null
-  onSelect: (id: string) => void
-  onToggle: (id: string) => void
-  onContextMenu: (event: React.MouseEvent, id: string) => void
-  onRename: (id: string, name: string) => void
-  onBeginRename: (id: string) => void
-  onRenameEnd: () => void
-  onAddClick: (event: React.MouseEvent) => void
-  onCollapsePanel: () => void
-  onMoveNode?: (sourceId: string, targetId: string, position: 'before' | 'inside' | 'after') => void
-  fileName?: string | null
-  dirty?: boolean
-}
+export type { TreeProps } from './treeTypes'
 
 export function TestPlanTree(props: TreeProps) {
   const [draggedNodeId, setDraggedNodeId] = useState<string | null>(null)
@@ -62,7 +46,12 @@ export function TestPlanTree(props: TreeProps) {
           <button type="button" title="Add component" aria-label="Add component" onClick={props.onAddClick}>
             <Plus size={16} />
           </button>
-          <button type="button" title="Collapse tree panel" aria-label="Collapse tree panel" onClick={props.onCollapsePanel}>
+          <button
+            type="button"
+            title="Collapse tree panel"
+            aria-label="Collapse tree panel"
+            onClick={props.onCollapsePanel}
+          >
             <PanelLeftClose size={16} />
           </button>
         </div>
