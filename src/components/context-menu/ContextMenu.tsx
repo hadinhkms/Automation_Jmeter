@@ -84,14 +84,14 @@ export function ContextMenu({
     >
       <div className="context-submenu-row">
         <button type="button" role="menuitem" disabled={validGroups.length === 0}>
-          <span>Add</span><ChevronRight size={14} />
+          <span>Add</span><ChevronRight size={16} />
         </button>
         {validGroups.length > 0 ? (
           <div className="context-submenu groups-menu">
             {validGroups.map(({ group, types }) => (
               <div className="context-submenu-row" key={group}>
                 <button type="button" role="menuitem">
-                  <span>{group}</span><ChevronRight size={14} />
+                  <span>{group}</span><ChevronRight size={16} />
                 </button>
                 <div className="context-submenu component-menu">
                   {types.map((type) => (
@@ -123,7 +123,7 @@ export function ContextMenu({
           <button type="button" role="menuitem" onClick={() => invoke(onPaste)} disabled={!canPaste}>Paste <kbd>Ctrl+V</kbd></button>
           <button type="button" role="menuitem" onClick={() => invoke(onDuplicate)} disabled={node.id === root.id}>Duplicate <kbd>Ctrl+D</kbd></button>
           <div className="menu-separator" />
-          <button type="button" role="menuitem" onClick={() => invoke(onDelete)} disabled={node.id === root.id}>Remove <kbd>Del</kbd></button>
+          <button type="button" role="menuitem" className="context-menu-danger" onClick={() => invoke(onDelete)} disabled={node.id === root.id}>Remove <kbd>Del</kbd></button>
           <button type="button" role="menuitem" onClick={() => invoke(onToggleEnabled)}>{node.enabled ? 'Disable' : 'Enable'}</button>
           <button type="button" role="menuitem" onClick={() => invoke(onRename)}>Rename <kbd>F2</kbd></button>
           <div className="menu-separator" />

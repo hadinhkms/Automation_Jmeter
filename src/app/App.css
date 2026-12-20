@@ -1,25 +1,4 @@
-:root {
-  font-family: "Segoe UI", Arial, sans-serif;
-  color: #20252b;
-  background: #e9edf1;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  --bg-primary: #ffffff;
-  --bg-secondary: #f3f5f7;
-  --bg-tertiary: #e8ebef;
-  --border: #b9c0c8;
-  --border-dark: #8e98a3;
-  --text-primary: #20252b;
-  --text-secondary: #5a6570;
-  --selection: #cfe4f7;
-  --selection-strong: #7db2dc;
-  --disabled: #9ca5ae;
-  --focus: #2176ae;
-  --accent: #d6651c;
-  --success: #16734c;
-  --danger: #b4232f;
-  --warning: #9a6200;
-}
+/* Theme tokens live in src/styles/tokens.css; craft overrides in src/styles/workbench-craft.css */
 
 * {
   box-sizing: border-box;
@@ -2164,9 +2143,7 @@ button:hover kbd {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  background: rgba(15, 23, 42, 0.48) !important;
-  backdrop-filter: blur(5px) !important;
-  -webkit-backdrop-filter: blur(5px) !important;
+  background: var(--scrim-overlay) !important;
   padding: 24px !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
@@ -3125,8 +3102,7 @@ button:hover kbd {
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(6px);
+  background: var(--scrim-dropzone);
   pointer-events: none;
   animation: fadeIn 0.15s ease-out;
 }
@@ -3231,9 +3207,8 @@ button:hover kbd {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.82);
-  backdrop-filter: blur(4px);
-  color: #fff;
+  background: var(--scrim-dropzone);
+  color: var(--text-on-accent);
   border: 2px dashed #38bdf8;
   border-radius: 4px;
   pointer-events: none;

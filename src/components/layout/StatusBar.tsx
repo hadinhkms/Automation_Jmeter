@@ -24,18 +24,18 @@ export function StatusBar({
     <footer className="status-bar">
       <span className={`run-state state-${state.toLowerCase()}`}><i />{state}</span>
       <span className="status-bar-file" title={fileName ? `Active file: ${fileName}` : 'Untitled Test Plan'}>
-        <FileCode size={12} style={{ verticalAlign: '-1px', color: '#64748b' }} />
+        <FileCode size={16} className="status-bar-icon" />
         <span>{fileName || 'Untitled.jmx'}</span>
-        {dirty ? <span className="dirty-dot" title="Unsaved changes">●</span> : null}
+        {dirty ? <span className="dirty-dot" title="Unsaved changes" aria-label="Unsaved changes" /> : null}
       </span>
       {dirty ? <span className="dirty-state">Unsaved changes</span> : <span>Saved</span>}
       <span className="status-spacer" />
-      <span>Threads: <strong>{metrics.activeThreads} / {metrics.totalThreads}</strong></span>
-      <span>Samples: <strong>{metrics.samples.toLocaleString()}</strong></span>
-      <span>Errors: <strong>{metrics.errors}</strong></span>
-      <span>Error: <strong>{errorRate.toFixed(2)}%</strong></span>
-      <span>Throughput: <strong>{metrics.throughput} req/s</strong></span>
-      <span>Duration: <strong>{formatDuration(metrics.durationSeconds)}</strong></span>
+      <span>Threads: <strong className="tabular-num">{metrics.activeThreads} / {metrics.totalThreads}</strong></span>
+      <span>Samples: <strong className="tabular-num">{metrics.samples.toLocaleString()}</strong></span>
+      <span>Errors: <strong className="tabular-num">{metrics.errors}</strong></span>
+      <span>Error: <strong className="tabular-num">{errorRate.toFixed(2)}%</strong></span>
+      <span>Throughput: <strong className="tabular-num">{metrics.throughput} req/s</strong></span>
+      <span>Duration: <strong className="tabular-num">{formatDuration(metrics.durationSeconds)}</strong></span>
     </footer>
   )
 }

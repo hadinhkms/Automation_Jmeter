@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "postbuild": "node scripts/prepare-sites-build.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc -b --pretty false"
+    "typecheck": "tsc -b --pretty false",
+    "check:slop": "node scripts/check-slop.mjs",
+    "test:visual": "node tests/visual-craft.mjs"
   },
   "dependencies": {
     "lucide-react": "0.468.0",

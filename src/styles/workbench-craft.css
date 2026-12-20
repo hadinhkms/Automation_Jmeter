@@ -1,0 +1,633 @@
+/* Precision Engineering Workbench Craft Layer (100% tokenized, zero hex literals) */
+:root {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+/* 1. Browser Surface Theming & Forced-Colors-Safe Focus */
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-ink);
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--focus);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+[role="treeitem"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="menuitem"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="treeitem"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+}
+
+/* 2. Motion & Transparency Safety */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .modal-overlay,
+  .modal-backdrop,
+  .global-dropzone-modal,
+  .vrt-drag-drop-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--scrim-dropzone) !important;
+  }
+}
+
+/* 3. Flatten Nested Cards in Form Editors (Proximity + Hairline Dividers, 8pt Grid) */
+.editor-body {
+  padding: var(--space-4);
+}
+
+.editor-section {
+  border: 0;
+  border-top: 1px solid var(--line-subtle);
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-3) 0 var(--space-4);
+  margin: 0 0 var(--space-2);
+}
+
+.editor-section:first-child {
+  border-top: 0;
+  padding-top: var(--space-1);
+}
+
+.editor-section > legend {
+  padding: 0 var(--space-2) 0 0;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.radio-group {
+  border: 0;
+  padding: var(--space-1) 0;
+  margin: 0;
+  background: transparent;
+}
+
+.radio-group > legend {
+  padding: 0 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.section-content {
+  gap: var(--space-3);
+}
+
+/* 4. Mandatory tabular-nums for Performance Metrics */
+.tabular-num,
+.report-table,
+.report-table td,
+.report-table th,
+.results-table,
+.results-table td,
+.status-bar,
+.status-bar strong,
+.live-progress-metrics,
+.live-progress-metrics span,
+.tree-child-count,
+.metrics-kpi-value,
+.metrics-percentile-value,
+.metrics-status-value,
+.metrics-sla-pill {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 5. Toolbar Semantic Grouping & Destructive Action Separation */
+.toolbar {
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  min-height: 40px;
+}
+
+.toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.toolbar-run-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--success-soft);
+  border: 1px solid var(--success-border);
+}
+
+.toolbar-danger-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+}
+
+.tool-button-primary {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.tool-button-primary:hover:not(:disabled) {
+  background: var(--bg-primary);
+  border-color: var(--success);
+}
+
+.tool-button-danger,
+.tool-text-button-danger {
+  color: var(--danger);
+}
+
+.tool-button-danger:hover:not(:disabled),
+.tool-text-button-danger:hover:not(:disabled) {
+  background: var(--bg-primary);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.context-menu-danger {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.context-menu-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.toolbar-icon-amber { color: var(--warning); }
+.toolbar-icon-info { color: var(--info); }
+.toolbar-icon-success { color: var(--success); }
+.toolbar-icon-purple { color: var(--metric-purple); }
+.toolbar-icon-accent { color: var(--accent); }
+.tool-button.active-tool .toolbar-icon-amber,
+.tool-button.active-tool .toolbar-icon-info,
+.tool-button.active-tool .toolbar-icon-success,
+.tool-button.active-tool .toolbar-icon-purple,
+.tool-button.active-tool .toolbar-icon-accent {
+  color: var(--text-on-accent);
+}
+
+.tree-file-badge {
+  font-weight: 500;
+  color: var(--info);
+  font-size: 11px;
+  margin-left: var(--space-1);
+}
+
+.tree-file-badge.is-dirty {
+  color: var(--warning);
+}
+
+.status-bar-icon {
+  vertical-align: -2px;
+  color: var(--text-muted);
+}
+
+/* 6. Live Metrics Dashboard — High-Contrast Tokenized Layout (Zero Nested Dark Cards) */
+.live-metrics-dashboard {
+  padding: var(--space-4) var(--space-4);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.metrics-sla-banner {
+  border-radius: 6px;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.metrics-sla-banner.is-pass {
+  background: var(--success-soft);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+}
+
+.metrics-sla-banner.is-fail {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
+.metrics-sla-lead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.metrics-sla-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.metrics-sla-summary {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.metrics-sla-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.metrics-sla-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px var(--space-2);
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  background: var(--bg-primary);
+}
+
+.metrics-sla-pill.is-pass { color: var(--success); }
+.metrics-sla-pill.is-fail { color: var(--danger); }
+
+.metrics-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.metrics-kpi-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.metrics-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.metrics-kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: var(--space-2);
+  color: var(--text-primary);
+}
+
+.metrics-kpi-value.tone-info { color: var(--info); }
+.metrics-kpi-value.tone-success { color: var(--success); }
+.metrics-kpi-value.tone-warning { color: var(--warning); }
+.metrics-kpi-value.tone-danger { color: var(--danger); }
+
+.metrics-kpi-unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.metrics-kpi-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: var(--space-1);
+}
+
+.metrics-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  display: inline-block;
+}
+
+.metrics-block {
+  border-top: 1px solid var(--line-subtle);
+  padding: var(--space-4) 0;
+}
+
+.metrics-block-title {
+  margin: 0 0 var(--space-3);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.metrics-percentile-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.metrics-percentile-cell {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line-subtle);
+  border-radius: 4px;
+  padding: var(--space-2) var(--space-3);
+  text-align: right;
+}
+
+.metrics-percentile-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.metrics-percentile-value {
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: var(--space-1);
+}
+
+.metrics-percentile-value.tone-info { color: var(--info); }
+.metrics-percentile-value.tone-purple { color: var(--metric-purple); }
+.metrics-percentile-value.tone-pink { color: var(--metric-pink); }
+.metrics-percentile-value.tone-danger { color: var(--danger); }
+
+.metrics-charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.metrics-chart-pane {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-subtle);
+}
+
+.metrics-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.metrics-chart-legend {
+  display: flex;
+  gap: var(--space-3);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.metrics-legend-avg { color: var(--info); }
+.metrics-legend-p95 { color: var(--metric-pink); }
+
+.metrics-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.metrics-status-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.metrics-status-track {
+  height: 6px;
+  background: var(--metric-track);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.metrics-status-fill {
+  height: 100%;
+}
+
+.metrics-status-fill.tone-success { background: var(--success); }
+.metrics-status-fill.tone-info { background: var(--info); }
+.metrics-status-fill.tone-warning { background: var(--warning); }
+.metrics-status-fill.tone-danger { background: var(--danger); }
+
+.results-table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.results-table th,
+.results-table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line-subtle);
+  text-align: right;
+}
+
+.results-table th:first-child,
+.results-table td:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+
+.results-table th {
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  font-weight: 700;
+}
+
+.results-cell-warning { color: var(--warning); font-weight: 600; }
+.results-cell-danger { color: var(--danger); font-weight: 600; }
+.results-cell-success { color: var(--success); font-weight: 600; }
+
+/* 7. Dark Theme Parity for Legacy Workbench Selectors */
+[data-theme="dark"] .app-shell,
+[data-theme="dark"] .editor-panel,
+[data-theme="dark"] .tree-panel,
+[data-theme="dark"] .jmeter-vrt-detail-pane {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .menu-bar,
+[data-theme="dark"] .toolbar,
+[data-theme="dark"] .panel-heading,
+[data-theme="dark"] .editor-titlebar,
+[data-theme="dark"] .component-header,
+[data-theme="dark"] .status-bar,
+[data-theme="dark"] .report-toolbar,
+[data-theme="dark"] .vrt-tabs-bar {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .header-name-field,
+[data-theme="dark"] .form-field,
+[data-theme="dark"] .checkbox-field,
+[data-theme="dark"] .apply-to-radio,
+[data-theme="dark"] .tree-label {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-dark);
+}
+
+[data-theme="dark"] .tool-button:hover:not(:disabled),
+[data-theme="dark"] .tool-text-button:hover:not(:disabled),
+[data-theme="dark"] .panel-heading-actions button:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-dark);
+}
+
+[data-theme="dark"] .tree-row:hover {
+  background: var(--bg-tertiary);
+}
+
+.tree-row {
+  transition: none;
+}
+
+[data-theme="dark"] .tree-row.selected {
+  background: var(--selection);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .report-table th,
+[data-theme="dark"] .editable-table th {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .report-table td,
+[data-theme="dark"] .editable-table td {
+  border-color: var(--line-subtle);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .report-table tbody tr:nth-child(even) {
+  background: var(--surface-stripe);
+}
+
+[data-theme="dark"] .report-table .total-row {
+  background: var(--surface-total);
+}
+
+[data-theme="dark"] .context-menu,
+[data-theme="dark"] .context-submenu {
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-dark);
+}
+
+[data-theme="dark"] .mode-real {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+[data-theme="dark"] .mode-mock {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+
+[data-theme="dark"] .tool-report-button {
+  background: var(--info-soft);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+/* Fix BrowserRecorderModal header light-mode contrast without modifying 1853L monolith */
+:root:not([data-theme="dark"]) .modal-header h3 {
+  color: var(--text-primary) !important;
+}
+
+/* Compact 1024px responsiveness guard: prevent horizontal page overflow */
+@media (max-width: 1120px) {
+  .metrics-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metrics-charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .component-header {
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) 88px;
+  }
+}

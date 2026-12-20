@@ -23,7 +23,8 @@ function UnsupportedComponentEditor({
 }) {
   const rawXml = node.metadata?.rawXml || ''
   const rows: TableRow[] = Array.isArray(node.properties.rawProperties)
-    ? node.properties.rawProperties as TableRow[]
+    // SAFETY: rawProperties stored on node matches TableRow[] schema
+    ? (node.properties.rawProperties as TableRow[])
     : parseRawJmxProperties(rawXml)
 
   const handleRowsChange = (rawProperties: TableRow[]) => {
@@ -36,7 +37,7 @@ function UnsupportedComponentEditor({
 
   return (
     <div className="unsupported-editor">
-      <AlertTriangle size={24} />
+      <AlertTriangle size={20} />
       <div className="unsupported-editor-content">
         <h3>Unsupported JMeter Component</h3>
         <p><strong>Class:</strong> {node.metadata?.originalClass ?? 'Unknown'}</p>
@@ -118,7 +119,7 @@ export function ComponentEditorRouter({
   return (
     <section className={`editor-panel ${isFullHeightListener ? 'panel-full-height' : ''}`} aria-label={`${componentMeta[node.type].label} editor`}>
       <div className="editor-titlebar">
-        <Icon size={18} className={`tone-${componentMeta[node.type].tone}`} />
+        <Icon size={20} className={`tone-${componentMeta[node.type].tone}`} />
         <div><strong>{componentMeta[node.type].label}</strong><span>{node.type}</span></div>
       </div>
       <div className={`editor-scroll ${isFullHeightListener ? 'full-height-listener' : ''}`}>

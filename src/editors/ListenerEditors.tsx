@@ -48,7 +48,7 @@ export function ViewResultsTreeEditor({ cleared = false }: { cleared?: boolean }
 function ReportTable({ columns, rows }: { columns: string[]; rows: string[][] }) {
   return (
     <div className="report-table-wrap">
-      <table className="report-table">
+      <table className="report-table tabular-num">
         <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
         <tbody>
           {rows.map((row) => (
@@ -80,14 +80,14 @@ export function SummaryReportEditor({ cleared = false }: { cleared?: boolean }) 
           {isReal ? <span className="source-badge">Live JTL</span> : null}
         </div>
         <div className="report-toolbar-right">
-          <strong>{store.metrics.samples.toLocaleString()} samples</strong>
+          <strong className="tabular-num">{store.metrics.samples.toLocaleString()} samples</strong>
           {store.hasHtmlReport && store.activeRunId ? (
             <button
               type="button"
               className="text-button"
               onClick={() => window.open(jmeterRunnerService.getReportUrl(store.activeRunId || undefined), '_blank')}
             >
-              <ExternalLink size={13} />
+              <ExternalLink size={16} />
               <span>HTML Dashboard Report</span>
             </button>
           ) : null}
@@ -116,14 +116,14 @@ export function AggregateReportEditor({ cleared = false }: { cleared?: boolean }
           {isReal ? <span className="source-badge">Live JTL</span> : null}
         </div>
         <div className="report-toolbar-right">
-          <strong>{store.metrics.throughput.toFixed(1)} req/s</strong>
+          <strong className="tabular-num">{store.metrics.throughput.toFixed(1)} req/s</strong>
           {store.hasHtmlReport && store.activeRunId ? (
             <button
               type="button"
               className="text-button"
               onClick={() => window.open(jmeterRunnerService.getReportUrl(store.activeRunId || undefined), '_blank')}
             >
-              <ExternalLink size={13} />
+              <ExternalLink size={16} />
               <span>HTML Dashboard Report</span>
             </button>
           ) : null}
